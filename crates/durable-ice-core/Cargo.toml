@@ -6,8 +6,10 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
+documentation = "https://docs.rs/durable-ice-core"
 authors.workspace = true
 keywords = ["gui", "headless", "components", "accessibility"]
+categories = ["gui"]
 
 [dependencies]
 

@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Runs every check CI would: formatting, lints, tests, docs.
+# Fast checks first, so a formatting slip fails in seconds, not minutes.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+export RUSTDOCFLAGS="${RUSTDOCFLAGS:-} -D warnings"
+
+step() { printf '\n==> %s\n' "$*"; }
+
+step "cargo fmt --check"
+cargo fmt --all --check
+
+step "cargo clippy"
+cargo clippy --workspace --all-features --all-targets -- -D warnings
+
+step "cargo test"
+cargo test --workspace --all-features
+
+step "cargo doc"
+cargo doc --workspace --all-features --no-deps
+
+printf '\nAll checks passed.\n'

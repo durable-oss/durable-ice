@@ -6,8 +6,10 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
+documentation = "https://docs.rs/durable-ice-component-button"
 authors.workspace = true
 keywords = ["gui", "headless", "button"]
+categories = ["gui"]
 
 [dependencies]
 durable-ice-core = { workspace = true }

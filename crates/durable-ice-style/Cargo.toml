@@ -6,8 +6,10 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
+documentation = "https://docs.rs/durable-ice-style"
 authors.workspace = true
 keywords = ["gui", "style", "unocss", "trongoscript"]
+categories = ["gui"]
 
 [dependencies]
 thiserror = { workspace = true }

@@ -1,0 +1,96 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/durable-ice-core",
+    "crates/durable-ice-style",
+    "crates/durable-ice-iced",
+    "crates/durable-ice-layout",
+    "crates/durable-ice-layout-split",
+    "crates/durable-ice-layout-flex",
+    "crates/durable-ice-component-button",
+    "crates/durable-ice-component-button-adapter-iced",
+    "crates/durable-ice-component-container",
+    "crates/durable-ice-component-container-adapter-iced",
+    "crates/durable-ice-component-checkbox",
+    "crates/durable-ice-component-checkbox-adapter-iced",
+    "crates/durable-ice-component-toggle",
+    "crates/durable-ice-component-toggle-adapter-iced",
+    "crates/durable-ice-component-text-input",
+    "crates/durable-ice-component-text-input-adapter-iced",
+    "crates/durable-ice-component-tabs",
+    "crates/durable-ice-component-tabs-adapter-iced",
+    "crates/durable-ice-component-radio-group",
+    "crates/durable-ice-component-radio-group-adapter-iced",
+    "crates/durable-ice-component-select",
+    "crates/durable-ice-component-select-adapter-iced",
+    "crates/durable-ice-component-slider",
+    "crates/durable-ice-component-slider-adapter-iced",
+    "crates/durable-ice",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/durable-oss/durable-ice"
+authors = ["Durable Programming, LLC <info@durableprogramming.com>"]
+
+[workspace.dependencies]
+# Local crates.
+durable-ice-core = { path = "crates/durable-ice-core" }
+durable-ice-style = { path = "crates/durable-ice-style" }
+durable-ice-iced = { path = "crates/durable-ice-iced" }
+durable-ice-layout = { path = "crates/durable-ice-layout" }
+durable-ice-layout-split = { path = "crates/durable-ice-layout-split" }
+durable-ice-layout-flex = { path = "crates/durable-ice-layout-flex" }
+durable-ice-component-button = { path = "crates/durable-ice-component-button" }
+durable-ice-component-button-adapter-iced = { path = "crates/durable-ice-component-button-adapter-iced" }
+durable-ice-component-container = { path = "crates/durable-ice-component-container" }
+durable-ice-component-container-adapter-iced = { path = "crates/durable-ice-component-container-adapter-iced" }
+durable-ice-component-checkbox = { path = "crates/durable-ice-component-checkbox" }
+durable-ice-component-checkbox-adapter-iced = { path = "crates/durable-ice-component-checkbox-adapter-iced" }
+durable-ice-component-toggle = { path = "crates/durable-ice-component-toggle" }
+durable-ice-component-toggle-adapter-iced = { path = "crates/durable-ice-component-toggle-adapter-iced" }
+durable-ice-component-text-input = { path = "crates/durable-ice-component-text-input" }
+durable-ice-component-text-input-adapter-iced = { path = "crates/durable-ice-component-text-input-adapter-iced" }
+durable-ice-component-tabs = { path = "crates/durable-ice-component-tabs" }
+durable-ice-component-tabs-adapter-iced = { path = "crates/durable-ice-component-tabs-adapter-iced" }
+durable-ice-component-radio-group = { path = "crates/durable-ice-component-radio-group" }
+durable-ice-component-radio-group-adapter-iced = { path = "crates/durable-ice-component-radio-group-adapter-iced" }
+durable-ice-component-select = { path = "crates/durable-ice-component-select" }
+durable-ice-component-select-adapter-iced = { path = "crates/durable-ice-component-select-adapter-iced" }
+durable-ice-component-slider = { path = "crates/durable-ice-component-slider" }
+durable-ice-component-slider-adapter-iced = { path = "crates/durable-ice-component-slider-adapter-iced" }
+
+# Pinned to a commit: the language is still moving, and a stylesheet that
+# evaluates today should evaluate the same way after `cargo update`.
+trongoscript = { git = "https://github.com/durable-oss/trongoscript", rev = "63626d020adf18f8f08ba23ea4fa227b26a3a26c" }
+
+thiserror = "2.0"
+
+# The layout registry: layouts register themselves by name from any crate.
+inventory = "0.3"
+
+# The constraint solver behind the flex layout.
+cassowary = "0.3"
+serde_json = "1.0"
+
+# Features named rather than defaulted, as in phosphortiger's iced apps:
+# the renderer is the one choice that decides how much gets `dlopen`ed.
+iced = { version = "0.14", default-features = false, features = [
+    "advanced",
+    "tiny-skia",
+    "crisp",
+    "web-colors",
+    "thread-pool",
+    "x11",
+    "wayland",
+] }
+
+[workspace.lints.rust]
+missing_docs = "warn"
+
+[workspace.lints.clippy]
+unwrap_used = "warn"
+expect_used = "warn"

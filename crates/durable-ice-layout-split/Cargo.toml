@@ -6,8 +6,10 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
+documentation = "https://docs.rs/durable-ice-layout-split"
 authors.workspace = true
 keywords = ["gui", "layout", "split"]
+categories = ["gui"]
 
 [dependencies]
 durable-ice-layout = { workspace = true }

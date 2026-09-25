@@ -6,8 +6,10 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
+documentation = "https://docs.rs/durable-ice-component-container-adapter-iced"
 authors.workspace = true
 keywords = ["gui", "iced", "container", "widget"]
+categories = ["gui"]
 
 [dependencies]
 durable-ice-core = { workspace = true }

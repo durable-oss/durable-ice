@@ -21,6 +21,8 @@
 //! iced's radio has no disabled status of its own and always reports a
 //! click, so a disabled option is drawn `disabled` and the click reaches
 //! the app as an [`Intent::Select`] that [`Component::apply`] refuses.
+//! It is never drawn `hover`: iced still reports the pointer over it, but
+//! a disabled option should not look live.
 //!
 //! # Keyboard
 //!
@@ -96,7 +98,8 @@ pub const DEFAULT_SPACING: f32 = 8.0;
 ///
 /// An iced radio cannot be built without the message it sends, so
 /// without [`RadioGroupView::on_intent`] the options are drawn as their
-/// labels only, in the `radio` rule's disabled text color.
+/// labels only, in the `radio` rule's disabled text color; the chosen one
+/// is drawn `checked` too, so a read-only group still shows the choice.
 pub struct RadioGroupView<'a, Message> {
     sheet: &'a Sheet,
     model: &'a RadioGroup,
@@ -165,17 +168,36 @@ impl<'a, Message> RadioGroupView<'a, Message> {
     /// [`STATUSES`] order.
     fn resolve(&self, index: usize) -> [Declarations; 4] {
         let variant = self.variant.as_deref();
-        let disabled = !self.model.is_enabled(index);
         STATUSES.map(|(_, state, checked)| {
-            let mut states = vec![state];
-            if checked {
-                states.push(State::Checked);
-            }
-            if disabled {
-                states.push(State::Disabled);
-            }
-            self.sheet.resolve(RADIO, variant, &states)
+            self.sheet
+                .resolve(RADIO, variant, &self.states(index, state, checked))
         })
+    }
+
+    /// The label-only declarations for option `index`, when there is no
+    /// handler to build an iced radio with.
+    fn resolve_inert(&self, index: usize) -> Declarations {
+        let checked = self.model.selected == Some(index);
+        let mut states = self.states(index, State::Idle, checked);
+        if !states.contains(&State::Disabled) {
+            states.push(State::Disabled);
+        }
+        self.sheet.resolve(RADIO, self.variant.as_deref(), &states)
+    }
+
+    /// The stylesheet states option `index` is drawn in when iced reports
+    /// `state`: a disabled option is never hovered, whatever the pointer
+    /// does.
+    fn states(&self, index: usize, state: State, checked: bool) -> Vec<State> {
+        let disabled = !self.model.is_enabled(index);
+        let mut states = vec![if disabled { State::Idle } else { state }];
+        if checked {
+            states.push(State::Checked);
+        }
+        if disabled {
+            states.push(State::Disabled);
+        }
+        states
     }
 }
 
@@ -257,8 +279,7 @@ impl<'a, Message: Clone + 'a> From<RadioGroupView<'a, Message>> for Element<'a, 
                         .into()
                     }
                     None => {
-                        let states = [State::Idle, State::Disabled];
-                        let d = view.sheet.resolve(RADIO, view.variant.as_deref(), &states);
+                        let d = view.resolve_inert(i);
                         let mut label = text(option.label.as_str());
                         if let Some(size) = idle.font_size {
                             label = label.size(size);
@@ -374,6 +395,45 @@ mod tests {
         assert_eq!(
             styled(&s, &off, None, 0, CHECKED).background,
             bg(iced::Color::WHITE)
+        );
+    }
+
+    #[test]
+    fn a_disabled_option_under_the_pointer_is_not_hovered() {
+        let s =
+            sheet(r#"{:radio {:uno [:border-black (hover :border-white) (disabled :bg-black)]}}"#);
+        let m = model();
+        assert_eq!(
+            styled(&s, &m, None, 2, HOVER).border_color,
+            iced::Color::BLACK
+        );
+        let off = m.disabled(true);
+        assert_eq!(
+            styled(&s, &off, None, 0, CHECKED_HOVER).border_color,
+            iced::Color::BLACK
+        );
+        // An enabled option still is.
+        assert_eq!(
+            styled(&s, &model(), None, 1, HOVER).border_color,
+            iced::Color::WHITE
+        );
+    }
+
+    #[test]
+    fn a_read_only_group_still_shows_the_choice() {
+        // Disabled is applied last, so the choice shows only through what
+        // the disabled block leaves alone: here it fades, and checked sets
+        // the color.
+        let s = sheet(r#"{:radio {:uno [:text-black (checked :text-white) (disabled :op-50)]}}"#);
+        let m = model();
+        let view = radio_group::<()>(&s, &m);
+        assert_eq!(
+            view.resolve_inert(0).text_color,
+            Some(durable_ice_style::Color::parse("white").unwrap())
+        );
+        assert_eq!(
+            view.resolve_inert(1).text_color,
+            Some(durable_ice_style::Color::parse("black").unwrap())
         );
     }
 

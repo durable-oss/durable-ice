@@ -17,6 +17,12 @@
 //!   own hover state and draws the pointer's entry, starting from the
 //!   selected one when it opens. The model's keyboard highlight is for
 //!   apps that draw their own list; this view never reads it.
+//! - **The model's `open` is not drawn either.** The pick list opens and
+//!   closes itself on clicks and reports each as an intent, so the model
+//!   follows the view, not the other way round. An app that feeds keys
+//!   through [`Select::on_key`](durable_ice_component_select::Select::on_key)
+//!   will see `open` become true with no list on screen; keyboard
+//!   handling needs a list the app draws itself.
 //! - **A disabled select** is drawn in the `disabled` state and covered so
 //!   the pointer cannot open it. A select given no
 //!   [`on_intent`](SelectView::on_intent) is drawn the same way, showing

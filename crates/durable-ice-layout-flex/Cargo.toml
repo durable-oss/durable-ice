@@ -6,8 +6,10 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
+documentation = "https://docs.rs/durable-ice-layout-flex"
 authors.workspace = true
 keywords = ["gui", "layout", "flexbox", "cassowary", "constraints"]
+categories = ["gui"]
 
 [dependencies]
 durable-ice-layout = { workspace = true }
