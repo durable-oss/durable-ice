@@ -1,0 +1,62 @@
+[package]
+name = "durable-ice"
+description = "Headless UI components for Rust, styled with Trongoscript and UnoCSS-style tokens, with an iced adapter"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+keywords = ["gui", "headless", "components", "iced", "unocss"]
+
+[dependencies]
+durable-ice-core = { workspace = true }
+durable-ice-style = { workspace = true }
+durable-ice-iced = { workspace = true, optional = true }
+durable-ice-component-button = { workspace = true }
+durable-ice-component-button-adapter-iced = { workspace = true, optional = true }
+durable-ice-component-container = { workspace = true }
+durable-ice-component-container-adapter-iced = { workspace = true, optional = true }
+durable-ice-component-checkbox = { workspace = true }
+durable-ice-component-checkbox-adapter-iced = { workspace = true, optional = true }
+durable-ice-component-toggle = { workspace = true }
+durable-ice-component-toggle-adapter-iced = { workspace = true, optional = true }
+durable-ice-component-text-input = { workspace = true }
+durable-ice-component-text-input-adapter-iced = { workspace = true, optional = true }
+durable-ice-component-tabs = { workspace = true }
+durable-ice-component-tabs-adapter-iced = { workspace = true, optional = true }
+durable-ice-component-radio-group = { workspace = true }
+durable-ice-component-radio-group-adapter-iced = { workspace = true, optional = true }
+durable-ice-component-select = { workspace = true }
+durable-ice-component-select-adapter-iced = { workspace = true, optional = true }
+
+[dev-dependencies]
+iced = { workspace = true }
+
+[features]
+default = []
+# Every component's iced adapter, plus the shared plumbing.
+iced = [
+    "dep:durable-ice-iced",
+    "dep:durable-ice-component-button-adapter-iced",
+    "dep:durable-ice-component-container-adapter-iced",
+    "dep:durable-ice-component-checkbox-adapter-iced",
+    "dep:durable-ice-component-toggle-adapter-iced",
+    "dep:durable-ice-component-text-input-adapter-iced",
+    "dep:durable-ice-component-tabs-adapter-iced",
+    "dep:durable-ice-component-radio-group-adapter-iced",
+    "dep:durable-ice-component-select-adapter-iced",
+]
+# The wgpu renderer, in addition to the tiny-skia fallback.
+gpu = ["iced", "iced/wgpu"]
+
+[[example]]
+name = "gallery"
+required-features = ["iced"]
+
+[[test]]
+name = "gallery_sheet"
+required-features = ["iced"]
+
+[lints]
+workspace = true

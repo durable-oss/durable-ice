@@ -1,0 +1,20 @@
+[package]
+name = "durable-ice-component-checkbox-adapter-iced"
+description = "iced adapter for the durable-ice checkbox"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+keywords = ["gui", "iced", "checkbox", "widget"]
+
+[dependencies]
+durable-ice-core = { workspace = true }
+durable-ice-style = { workspace = true }
+durable-ice-iced = { workspace = true }
+durable-ice-component-checkbox = { workspace = true }
+iced = { workspace = true }
+
+[lints]
+workspace = true

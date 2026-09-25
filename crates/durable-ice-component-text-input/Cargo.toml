@@ -1,0 +1,16 @@
+[package]
+name = "durable-ice-component-text-input"
+description = "Headless text-input for durable-ice"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+keywords = ["gui", "headless", "text-input"]
+
+[dependencies]
+durable-ice-core = { workspace = true }
+
+[lints]
+workspace = true

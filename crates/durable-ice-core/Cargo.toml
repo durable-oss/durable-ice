@@ -1,0 +1,15 @@
+[package]
+name = "durable-ice-core"
+description = "The headless core of durable-ice: the component contract, toolkit-neutral keys, and keyboard navigation"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+keywords = ["gui", "headless", "components", "accessibility"]
+
+[dependencies]
+
+[lints]
+workspace = true

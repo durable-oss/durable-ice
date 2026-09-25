@@ -1,0 +1,18 @@
+[package]
+name = "durable-ice-iced"
+description = "Shared plumbing for durable-ice's iced adapters: stylesheet handles, conversions, key mapping"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+keywords = ["gui", "iced", "style", "widget"]
+
+[dependencies]
+durable-ice-core = { workspace = true }
+durable-ice-style = { workspace = true }
+iced = { workspace = true }
+
+[lints]
+workspace = true

@@ -1,0 +1,20 @@
+[package]
+name = "durable-ice-component-button-adapter-iced"
+description = "iced adapter for the durable-ice button"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+keywords = ["gui", "iced", "button", "widget"]
+
+[dependencies]
+durable-ice-core = { workspace = true }
+durable-ice-style = { workspace = true }
+durable-ice-iced = { workspace = true }
+durable-ice-component-button = { workspace = true }
+iced = { workspace = true }
+
+[lints]
+workspace = true

@@ -1,0 +1,20 @@
+[package]
+name = "durable-ice-component-text-input-adapter-iced"
+description = "iced adapter for the durable-ice text-input"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+keywords = ["gui", "iced", "text-input", "widget"]
+
+[dependencies]
+durable-ice-core = { workspace = true }
+durable-ice-style = { workspace = true }
+durable-ice-iced = { workspace = true }
+durable-ice-component-text-input = { workspace = true }
+iced = { workspace = true }
+
+[lints]
+workspace = true

@@ -1,0 +1,66 @@
+; The stylesheet for the `gallery` example. Edit it while the example is
+; running and press "Reload stylesheet".
+;
+; Tokens are written as keywords (`:px-4`) and grouped under state
+; functions (`(hover ...)`). Strings work too, and are the only way to
+; write an arbitrary value such as "p-[10px]".
+
+(def c (include "colors.trongo"))
+
+(defn bg [name] (str "bg-" (get c name)))
+(defn fg [name] (str "text-" (get c name)))
+
+(def framed [:rounded-lg :border])
+
+{:container/page  {:uno [(bg :ground) (fg :ink) :p-6]}
+ :container/panel {:uno [(bg :surface) :p-4 framed]
+                   :border-color "stone-700"}
+
+ :button          {:uno [(bg :raised) (fg :ink) :px-4 :py-2 :rounded-md :text-sm
+                         (hover :bg-stone-700)
+                         (disabled :op-40)]
+                   :pressed {:uno (fg :accent)}}
+
+ :button/primary  {:uno [(bg :accent) :text-stone-950
+                         (hover :bg-amber-300)
+                         (active :bg-amber-500)]}
+
+ :button/danger   {:uno [(bg :danger) :text-white
+                         (hover :bg-red-500)
+                         (active :bg-red-700)]
+                   ; A direct declaration, for a width the token scale
+                   ; does not have.
+                   :border-width 1.5
+                   :border-color "red-400"}
+
+ :button/ghost    {:uno [:bg-transparent (fg :muted) (hover :bg-stone-800)]}
+
+ :tabs            {:uno [:pb-1]}
+ :tab             {:uno [:bg-transparent (fg :muted) :px-4 :py-2 :rounded-md :text-sm
+                         (hover :bg-stone-800 (fg :ink))
+                         (selected (bg :raised) (fg :accent))
+                         (disabled :op-40)]}
+
+ :checkbox        {:uno [(bg :surface) :border :border-stone-600 :rounded (fg :ink)
+                         (checked :bg-amber-400 :border-amber-400 :accent-stone-950)
+                         (hover :border-stone-400)
+                         (disabled :op-40)]}
+
+ :toggle          {:uno [:bg-stone-700 :accent-stone-300 (fg :ink)
+                         (checked :bg-amber-400 :accent-stone-950)]}
+
+ :text-input      {:uno [(bg :ground) :border :border-stone-700 :rounded-md :px-3 :py-2
+                         (fg :ink) (str "placeholder-" (get c :muted)) :accent-amber-400/40
+                         (hover :border-stone-500)
+                         (focus :border-amber-400)]}
+
+ :radio           {:uno [(fg :ink) :border :border-stone-500 :bg-transparent
+                         (checked :border-amber-400 :accent-amber-400)
+                         (hover :border-stone-300)]}
+
+ :select          {:uno [(bg :raised) (fg :ink) :border :border-stone-700 :rounded-md :px-3 :py-2
+                         (str "placeholder-" (get c :muted)) :accent-stone-400
+                         (hover :border-stone-500)
+                         (focus :border-amber-400)]}
+ :select-menu     {:uno [(bg :raised) (fg :ink) :border :border-stone-700 :rounded-md
+                         (selected :bg-amber-400 :text-stone-950)]}}

@@ -1,0 +1,24 @@
+[package]
+name = "durable-ice-style"
+description = "Stylesheets for durable-ice: UnoCSS-style tokens and direct declarations, loaded from Trongoscript"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+keywords = ["gui", "style", "unocss", "trongoscript"]
+
+[dependencies]
+thiserror = { workspace = true }
+serde_json = { workspace = true }
+trongoscript = { workspace = true, optional = true }
+
+[features]
+default = ["trongo"]
+# Evaluate `.trongo` stylesheet sources. Without it, a stylesheet can still
+# be built from any `serde_json::Value`.
+trongo = ["dep:trongoscript"]
+
+[lints]
+workspace = true

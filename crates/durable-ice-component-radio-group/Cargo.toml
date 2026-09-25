@@ -1,0 +1,16 @@
+[package]
+name = "durable-ice-component-radio-group"
+description = "Headless radio-group for durable-ice"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+keywords = ["gui", "headless", "radio-group"]
+
+[dependencies]
+durable-ice-core = { workspace = true }
+
+[lints]
+workspace = true

@@ -1,0 +1,9 @@
+; Shared color names for gallery.trongo. Tokens are strings, so a theme's
+; palette is just a map of them.
+{:ground  "stone-950"
+ :surface "stone-900"
+ :raised  "stone-800"
+ :ink     "stone-100"
+ :muted   "stone-400"
+ :accent  "amber-400"
+ :danger  "red-600"}
