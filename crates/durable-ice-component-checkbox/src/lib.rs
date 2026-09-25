@@ -56,6 +56,7 @@ impl CheckState {
     /// assert!(CheckState::Checked.is_checked());
     /// assert!(!CheckState::Indeterminate.is_checked());
     /// ```
+    #[must_use]
     pub fn is_checked(self) -> bool {
         self == CheckState::Checked
     }
@@ -109,6 +110,7 @@ impl Checkbox {
     /// use durable_ice_component_checkbox::{CheckState, Checkbox};
     /// assert_eq!(Checkbox::new("x").checked(true).state, CheckState::Checked);
     /// ```
+    #[must_use]
     pub fn checked(mut self, checked: bool) -> Self {
         self.state = checked.into();
         self
@@ -122,6 +124,7 @@ impl Checkbox {
     /// use durable_ice_component_checkbox::{CheckState, Checkbox};
     /// assert_eq!(Checkbox::new("All").indeterminate().state, CheckState::Indeterminate);
     /// ```
+    #[must_use]
     pub fn indeterminate(mut self) -> Self {
         self.state = CheckState::Indeterminate;
         self
@@ -135,6 +138,7 @@ impl Checkbox {
     /// use durable_ice_component_checkbox::Checkbox;
     /// assert!(Checkbox::new("x").disabled(true).disabled);
     /// ```
+    #[must_use]
     pub fn disabled(mut self, disabled: bool) -> Self {
         self.disabled = disabled;
         self
@@ -156,6 +160,7 @@ impl Checkbox {
     /// assert_eq!(c.on_key(Key::Space), Some(Intent::Toggle));
     /// assert_eq!(c.on_key(Key::Enter), None);
     /// ```
+    #[must_use]
     pub fn on_key(&self, key: Key) -> Option<Intent> {
         match key {
             Key::Space => Some(Intent::Toggle),

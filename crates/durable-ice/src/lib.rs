@@ -26,6 +26,17 @@
 //! - `iced`: every component's iced adapter, and [`iced`] (the shared
 //!   plumbing: `Sheet`, conversions, key mapping).
 //! - `gpu`: `iced` with the wgpu renderer.
+//! - `layout-split` (default): the `split-x` and `split-y` layouts.
+//! - `layout-flex` (default): the Cassowary-solved `flex` layout.
+//!
+//! # Layouts
+//!
+//! Containers place their children with layouts named in the stylesheet
+//! (`:layout "split-x"`). Layouts register themselves by name at link
+//! time, so a layout exists only if its crate is linked: turning off a
+//! `layout-*` feature makes stylesheets that name that layout fail to
+//! load, with an error listing what is available. Third-party layouts
+//! register the same way; see [`layout`].
 
 #![forbid(unsafe_code)]
 
@@ -34,6 +45,24 @@ pub use durable_ice_core::{Component, Key, Move, Orientation, nav};
 /// Stylesheets: tokens, declarations, resolution, Trongoscript loading.
 pub mod style {
     pub use durable_ice_style::*;
+}
+
+/// Layout algorithms for containers: the trait, the registry, and the
+/// built-in layouts.
+pub mod layout {
+    pub use durable_ice_layout::*;
+
+    /// `split-x` and `split-y`.
+    #[cfg(feature = "layout-split")]
+    pub mod split {
+        pub use durable_ice_layout_split::*;
+    }
+
+    /// `flex`, solved with Cassowary.
+    #[cfg(feature = "layout-flex")]
+    pub mod flex {
+        pub use durable_ice_layout_flex::*;
+    }
 }
 
 /// Shared plumbing for the iced adapters.
@@ -127,5 +156,16 @@ pub mod select {
     #[cfg(feature = "iced")]
     pub mod iced {
         pub use durable_ice_component_select_adapter_iced::*;
+    }
+}
+
+/// The slider: [`durable_ice_component_slider`], and its iced adapter under `iced`.
+pub mod slider {
+    pub use durable_ice_component_slider::*;
+
+    /// Draws the slider with iced.
+    #[cfg(feature = "iced")]
+    pub mod iced {
+        pub use durable_ice_component_slider_adapter_iced::*;
     }
 }

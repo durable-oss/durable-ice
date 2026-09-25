@@ -70,6 +70,7 @@ pub struct ToggleView<'a, Message> {
 ///     .on_intent(Message::Wifi)
 ///     .into();
 /// ```
+#[must_use]
 pub fn toggle<'a, Message>(sheet: &'a Sheet, model: &'a Toggle) -> ToggleView<'a, Message> {
     ToggleView {
         sheet,
@@ -81,6 +82,7 @@ pub fn toggle<'a, Message>(sheet: &'a Sheet, model: &'a Toggle) -> ToggleView<'a
 
 impl<'a, Message> ToggleView<'a, Message> {
     /// Styles the toggle with `toggle/VARIANT` over `toggle`.
+    #[must_use]
     pub fn variant(mut self, variant: impl Into<String>) -> Self {
         self.variant = Some(variant.into());
         self
@@ -88,6 +90,7 @@ impl<'a, Message> ToggleView<'a, Message> {
 
     /// Turns what the user did into a message. Without it the toggle is
     /// drawn disabled.
+    #[must_use]
     pub fn on_intent(mut self, f: impl Fn(Intent) -> Message + 'a) -> Self {
         self.on_intent = Some(Box::new(f));
         self

@@ -1,0 +1,16 @@
+[package]
+name = "durable-ice-layout-split"
+description = "Equal-division layouts for durable-ice containers: split-x and split-y"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+keywords = ["gui", "layout", "split"]
+
+[dependencies]
+durable-ice-layout = { workspace = true }
+
+[lints]
+workspace = true

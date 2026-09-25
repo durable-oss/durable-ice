@@ -83,6 +83,7 @@ pub struct TextInputView<'a, Message> {
 ///     .on_intent(Message::Password)
 ///     .into();
 /// ```
+#[must_use]
 pub fn text_input<'a, Message>(
     sheet: &'a Sheet,
     model: &'a TextInput,
@@ -98,6 +99,7 @@ pub fn text_input<'a, Message>(
 
 impl<'a, Message> TextInputView<'a, Message> {
     /// Styles the input with `text-input/VARIANT` over `text-input`.
+    #[must_use]
     pub fn variant(mut self, variant: impl Into<String>) -> Self {
         self.variant = Some(variant.into());
         self
@@ -105,6 +107,7 @@ impl<'a, Message> TextInputView<'a, Message> {
 
     /// How to wrap each [`Intent`] in a message. Without it the input is
     /// drawn disabled.
+    #[must_use]
     pub fn on_intent(mut self, on_intent: impl Fn(Intent) -> Message + 'a) -> Self {
         self.on_intent = Some(Box::new(on_intent));
         self
@@ -112,6 +115,7 @@ impl<'a, Message> TextInputView<'a, Message> {
 
     /// Gives the input an iced widget id, so the app can move focus to
     /// it with `iced::widget::operation::focus(id)`.
+    #[must_use]
     pub fn id(mut self, id: impl Into<Id>) -> Self {
         self.id = Some(id.into());
         self

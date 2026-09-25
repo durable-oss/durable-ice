@@ -11,6 +11,7 @@ keywords = ["gui", "style", "unocss", "trongoscript"]
 
 [dependencies]
 thiserror = { workspace = true }
+durable-ice-layout = { workspace = true }
 serde_json = { workspace = true }
 trongoscript = { workspace = true, optional = true }
 

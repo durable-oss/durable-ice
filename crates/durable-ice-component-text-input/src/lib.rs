@@ -83,12 +83,28 @@ impl TextInput {
 
     /// Sets the current text, as is: neither the limit nor the filter is
     /// applied to it.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use durable_ice_component_text_input::TextInput;
+    /// assert_eq!(TextInput::new("Name").value("Ada").value, "Ada");
+    /// ```
+    #[must_use]
     pub fn value(mut self, value: impl Into<String>) -> Self {
         self.value = value.into();
         self
     }
 
     /// Sets whether the value is masked.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use durable_ice_component_text_input::TextInput;
+    /// assert!(TextInput::new("Password").secure(true).secure);
+    /// ```
+    #[must_use]
     pub fn secure(mut self, secure: bool) -> Self {
         self.secure = secure;
         self
@@ -121,6 +137,7 @@ impl TextInput {
     /// );
     /// assert_eq!(code.apply(Intent::Input("ABCD".into())), None);
     /// ```
+    #[must_use]
     pub fn max_len(mut self, max_len: usize) -> Self {
         self.max_len = Some(max_len);
         self
@@ -145,12 +162,23 @@ impl TextInput {
     ///     Some(Change::Changed("42".into()))
     /// );
     /// ```
+    #[must_use]
     pub fn filter(mut self, allow: fn(char) -> bool) -> Self {
         self.filter = Some(allow);
         self
     }
 
     /// Sets whether the input is disabled.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use durable_ice_component_text_input::{Intent, TextInput};
+    /// use durable_ice_core::Component;
+    /// let mut name = TextInput::new("Name").disabled(true);
+    /// assert_eq!(name.apply(Intent::Input("x".into())), None);
+    /// ```
+    #[must_use]
     pub fn disabled(mut self, disabled: bool) -> Self {
         self.disabled = disabled;
         self

@@ -68,6 +68,7 @@ impl Toggle {
     /// use durable_ice_component_toggle::Toggle;
     /// assert!(Toggle::new("x").on(true).on);
     /// ```
+    #[must_use]
     pub fn on(mut self, on: bool) -> Self {
         self.on = on;
         self
@@ -81,6 +82,7 @@ impl Toggle {
     /// use durable_ice_component_toggle::Toggle;
     /// assert!(Toggle::new("x").disabled(true).disabled);
     /// ```
+    #[must_use]
     pub fn disabled(mut self, disabled: bool) -> Self {
         self.disabled = disabled;
         self
@@ -102,6 +104,7 @@ impl Toggle {
     /// assert_eq!(t.on_key(Key::Space), Some(Intent::Toggle));
     /// assert_eq!(t.on_key(Key::Enter), None);
     /// ```
+    #[must_use]
     pub fn on_key(&self, key: Key) -> Option<Intent> {
         match key {
             Key::Space => Some(Intent::Toggle),

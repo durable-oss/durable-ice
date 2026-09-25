@@ -484,6 +484,74 @@ mod tests {
         assert_eq!(d.background, Some(Color::WHITE));
     }
 
+    /// A layout registered for these tests only: the style crate links
+    /// no real layouts.
+    #[derive(Debug)]
+    struct Nothing;
+
+    impl durable_ice_layout::Layout for Nothing {
+        fn natural_size(
+            &self,
+            _: &[durable_ice_layout::Child],
+            _: f32,
+        ) -> durable_ice_layout::Size {
+            durable_ice_layout::Size::ZERO
+        }
+        fn arrange(
+            &self,
+            _: durable_ice_layout::Size,
+            children: &[durable_ice_layout::Child],
+            _: f32,
+        ) -> Vec<durable_ice_layout::Rect> {
+            vec![durable_ice_layout::Rect::default(); children.len()]
+        }
+    }
+
+    fn nothing(
+        _: &durable_ice_layout::Params,
+    ) -> std::result::Result<Box<dyn durable_ice_layout::Layout>, durable_ice_layout::LayoutError>
+    {
+        Ok(Box::new(Nothing))
+    }
+
+    durable_ice_layout::register_layout!("style-test-nothing", nothing);
+
+    #[test]
+    fn layouts_are_read_and_checked_at_load() {
+        let s = sheet(json!({"container/bar": {"uno": "gap-2", "layout": "style-test-nothing"}}));
+        let d = s.resolve("container", Some("bar"), State::Idle);
+        assert_eq!(d.gap, Some(8.0));
+        assert_eq!(
+            d.layout.map(|l| l.name),
+            Some("style-test-nothing".to_owned())
+        );
+
+        let err = Stylesheet::from_value(&json!({"container": {"layout": "no-such-layout"}}))
+            .unwrap_err()
+            .to_string();
+        assert!(
+            err.contains("no-such-layout") && err.contains("style-test-nothing"),
+            "{err}"
+        );
+
+        assert!(
+            Stylesheet::from_value(&json!({"container": {
+                "layout": {"kind": "style-test-nothing", "children": [{"grow": 1}]},
+            }}))
+            .is_err()
+        );
+    }
+
+    #[test]
+    fn a_variant_layout_replaces_the_component_layout() {
+        let s = sheet(json!({
+            "container": {"layout": {"kind": "style-test-nothing", "children": [{}]}},
+            "container/bar": {"layout": "style-test-nothing"},
+        }));
+        let d = s.resolve("container", Some("bar"), State::Idle);
+        assert!(d.layout.unwrap().children.is_empty());
+    }
+
     #[test]
     fn idle_ignores_state_blocks() {
         let s = sheet(json!({"button": {"uno": "p-1 hover:p-2"}}));

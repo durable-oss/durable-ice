@@ -36,6 +36,15 @@ pub struct Button {
 
 impl Button {
     /// An enabled button labelled `label`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use durable_ice_component_button::Button;
+    /// let b = Button::new("Save");
+    /// assert_eq!(b.label, "Save");
+    /// assert!(!b.disabled);
+    /// ```
     pub fn new(label: impl Into<String>) -> Self {
         Self {
             label: label.into(),
@@ -44,6 +53,14 @@ impl Button {
     }
 
     /// Sets whether the button is disabled.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use durable_ice_component_button::Button;
+    /// assert!(Button::new("Save").disabled(true).disabled);
+    /// ```
+    #[must_use]
     pub fn disabled(mut self, disabled: bool) -> Self {
         self.disabled = disabled;
         self

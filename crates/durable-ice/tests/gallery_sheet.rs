@@ -24,4 +24,16 @@ fn the_gallery_stylesheet_loads_and_resolves() {
 
     let disabled = sheet.resolve("button", None, State::Disabled);
     assert_eq!(disabled.opacity, Some(0.4));
+
+    // A dragged slider is pressed, over its hover block.
+    let dragged = sheet.resolve_states("slider", None, &[State::Pressed]);
+    assert_eq!(dragged.accent, Some(Color::parse("amber-500").unwrap()));
+    assert_eq!(dragged.background, Some(Color::parse("stone-700").unwrap()));
+
+    // Layouts resolve through the registry.
+    let flex = sheet.resolve("container", Some("flex-grow"), State::Idle);
+    let spec = flex.layout.unwrap();
+    assert_eq!(spec.name, "flex");
+    assert_eq!(spec.children.len(), 3);
+    assert_eq!(flex.gap, Some(8.0));
 }

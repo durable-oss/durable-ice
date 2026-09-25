@@ -97,6 +97,7 @@ pub struct TabsView<'a, Message> {
 ///     .on_intent(Message::Tabs)
 ///     .into();
 /// ```
+#[must_use]
 pub fn tabs<'a, Message>(sheet: &'a Sheet, model: &'a Tabs) -> TabsView<'a, Message> {
     TabsView {
         sheet,
@@ -110,6 +111,7 @@ pub fn tabs<'a, Message>(sheet: &'a Sheet, model: &'a Tabs) -> TabsView<'a, Mess
 impl<'a, Message> TabsView<'a, Message> {
     /// Styles the bar with `tabs/VARIANT` over `tabs`, and each tab with
     /// `tab/VARIANT` over `tab`.
+    #[must_use]
     pub fn variant(mut self, variant: impl Into<String>) -> Self {
         self.variant = Some(variant.into());
         self
@@ -117,6 +119,7 @@ impl<'a, Message> TabsView<'a, Message> {
 
     /// The gap between tabs, in pixels; none by default. Like padding
     /// between widgets, it is layout rather than style, so it is set here.
+    #[must_use]
     pub fn spacing(mut self, spacing: f32) -> Self {
         self.spacing = spacing;
         self
@@ -126,6 +129,7 @@ impl<'a, Message> TabsView<'a, Message> {
     /// ever produces [`Intent::Select`]; pass the intent to
     /// [`Component::apply`], which refuses disabled and already-selected
     /// tabs.
+    #[must_use]
     pub fn on_intent(mut self, on_intent: impl Fn(Intent) -> Message + 'a) -> Self {
         self.on_intent = Some(Box::new(on_intent));
         self

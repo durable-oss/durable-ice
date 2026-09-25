@@ -13,8 +13,14 @@ keywords = ["gui", "iced", "container", "widget"]
 durable-ice-core = { workspace = true }
 durable-ice-style = { workspace = true }
 durable-ice-iced = { workspace = true }
+durable-ice-layout = { workspace = true }
 durable-ice-component-container = { workspace = true }
 iced = { workspace = true }
+
+[dev-dependencies]
+durable-ice-layout-split = { workspace = true }
+durable-ice-layout-flex = { workspace = true }
+serde_json = { workspace = true }
 
 [lints]
 workspace = true

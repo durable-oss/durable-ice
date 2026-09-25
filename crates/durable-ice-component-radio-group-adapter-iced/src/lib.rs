@@ -120,6 +120,7 @@ pub struct RadioGroupView<'a, Message> {
 ///     .on_intent(Message::Size)
 ///     .into();
 /// ```
+#[must_use]
 pub fn radio_group<'a, Message>(
     sheet: &'a Sheet,
     model: &'a RadioGroup,
@@ -136,6 +137,7 @@ pub fn radio_group<'a, Message>(
 impl<'a, Message> RadioGroupView<'a, Message> {
     /// Styles the group with `radio-group/VARIANT` over `radio-group`, and
     /// each radio with `radio/VARIANT` over `radio`.
+    #[must_use]
     pub fn variant(mut self, variant: impl Into<String>) -> Self {
         self.variant = Some(variant.into());
         self
@@ -143,6 +145,7 @@ impl<'a, Message> RadioGroupView<'a, Message> {
 
     /// The gap between radios, in pixels; [`DEFAULT_SPACING`] unless set.
     /// It is layout rather than style, so it is set here.
+    #[must_use]
     pub fn spacing(mut self, spacing: f32) -> Self {
         self.spacing = spacing;
         self
@@ -152,6 +155,7 @@ impl<'a, Message> RadioGroupView<'a, Message> {
     /// only ever produces [`Intent::Select`]; pass the intent to
     /// [`Component::apply`], which refuses disabled options, a disabled
     /// group, and the option already chosen.
+    #[must_use]
     pub fn on_intent(mut self, on_intent: impl Fn(Intent) -> Message + 'a) -> Self {
         self.on_intent = Some(Box::new(on_intent));
         self

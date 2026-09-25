@@ -76,6 +76,7 @@ pub struct CheckboxView<'a, Message> {
 ///     .on_intent(Message::Terms)
 ///     .into();
 /// ```
+#[must_use]
 pub fn checkbox<'a, Message>(sheet: &'a Sheet, model: &'a Checkbox) -> CheckboxView<'a, Message> {
     CheckboxView {
         sheet,
@@ -87,6 +88,7 @@ pub fn checkbox<'a, Message>(sheet: &'a Sheet, model: &'a Checkbox) -> CheckboxV
 
 impl<'a, Message> CheckboxView<'a, Message> {
     /// Styles the checkbox with `checkbox/VARIANT` over `checkbox`.
+    #[must_use]
     pub fn variant(mut self, variant: impl Into<String>) -> Self {
         self.variant = Some(variant.into());
         self
@@ -94,6 +96,7 @@ impl<'a, Message> CheckboxView<'a, Message> {
 
     /// Turns what the user did into a message. Without it the checkbox
     /// is drawn disabled.
+    #[must_use]
     pub fn on_intent(mut self, f: impl Fn(Intent) -> Message + 'a) -> Self {
         self.on_intent = Some(Box::new(f));
         self

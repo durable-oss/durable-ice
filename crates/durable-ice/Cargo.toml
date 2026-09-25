@@ -12,6 +12,9 @@ keywords = ["gui", "headless", "components", "iced", "unocss"]
 [dependencies]
 durable-ice-core = { workspace = true }
 durable-ice-style = { workspace = true }
+durable-ice-layout = { workspace = true }
+durable-ice-layout-split = { workspace = true, optional = true }
+durable-ice-layout-flex = { workspace = true, optional = true }
 durable-ice-iced = { workspace = true, optional = true }
 durable-ice-component-button = { workspace = true }
 durable-ice-component-button-adapter-iced = { workspace = true, optional = true }
@@ -29,12 +32,18 @@ durable-ice-component-radio-group = { workspace = true }
 durable-ice-component-radio-group-adapter-iced = { workspace = true, optional = true }
 durable-ice-component-select = { workspace = true }
 durable-ice-component-select-adapter-iced = { workspace = true, optional = true }
+durable-ice-component-slider = { workspace = true }
+durable-ice-component-slider-adapter-iced = { workspace = true, optional = true }
 
 [dev-dependencies]
 iced = { workspace = true }
 
 [features]
-default = []
+default = ["layout-split", "layout-flex"]
+# `split-x` and `split-y`: equal division.
+layout-split = ["dep:durable-ice-layout-split"]
+# `flex`: a flexbox-style layout solved with Cassowary.
+layout-flex = ["dep:durable-ice-layout-flex"]
 # Every component's iced adapter, plus the shared plumbing.
 iced = [
     "dep:durable-ice-iced",
@@ -46,6 +55,7 @@ iced = [
     "dep:durable-ice-component-tabs-adapter-iced",
     "dep:durable-ice-component-radio-group-adapter-iced",
     "dep:durable-ice-component-select-adapter-iced",
+    "dep:durable-ice-component-slider-adapter-iced",
 ]
 # The wgpu renderer, in addition to the tiny-skia fallback.
 gpu = ["iced", "iced/wgpu"]

@@ -109,6 +109,7 @@ pub struct SelectView<'a, Message> {
 ///     .on_intent(Message::Size)
 ///     .into();
 /// ```
+#[must_use]
 pub fn select<'a, Message>(sheet: &'a Sheet, model: &'a Select) -> SelectView<'a, Message> {
     SelectView {
         sheet,
@@ -121,6 +122,7 @@ pub fn select<'a, Message>(sheet: &'a Sheet, model: &'a Select) -> SelectView<'a
 impl<'a, Message> SelectView<'a, Message> {
     /// Styles the field with `select/VARIANT` over `select`, and the list
     /// with `select-menu/VARIANT` over `select-menu`.
+    #[must_use]
     pub fn variant(mut self, variant: impl Into<String>) -> Self {
         self.variant = Some(variant.into());
         self
@@ -128,6 +130,7 @@ impl<'a, Message> SelectView<'a, Message> {
 
     /// How an intent becomes a message. Without one the select is drawn
     /// disabled and produces nothing.
+    #[must_use]
     pub fn on_intent(mut self, on_intent: impl Fn(Intent) -> Message + 'a) -> Self {
         self.on_intent = Some(Box::new(on_intent));
         self

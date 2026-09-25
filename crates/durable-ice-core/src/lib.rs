@@ -56,7 +56,7 @@ mod key;
 pub mod nav;
 
 pub use crate::key::Key;
-pub use crate::nav::{Move, Orientation};
+pub use crate::nav::{Ends, Move, Orientation};
 
 /// The contract between a headless component and its adapters.
 pub trait Component {

@@ -1,5 +1,6 @@
 //! Declarations: the resolved, toolkit-neutral properties of one style.
 
+use durable_ice_layout::LayoutSpec;
 use serde_json::Value;
 
 use crate::color::Color;
@@ -82,6 +83,12 @@ pub struct Declarations {
     pub accent: Option<Color>,
     /// Placeholder text color.
     pub placeholder: Option<Color>,
+    /// Space between a container's children, along whichever axis its
+    /// layout places them.
+    pub gap: Option<f32>,
+    /// How a container arranges its children. Checked against the layout
+    /// registry when the stylesheet loads.
+    pub layout: Option<LayoutSpec>,
 }
 
 impl Declarations {
@@ -109,6 +116,10 @@ impl Declarations {
         self.opacity = other.opacity.or(self.opacity);
         self.accent = other.accent.or(self.accent);
         self.placeholder = other.placeholder.or(self.placeholder);
+        self.gap = other.gap.or(self.gap);
+        if other.layout.is_some() {
+            self.layout.clone_from(&other.layout);
+        }
     }
 
     /// Whether nothing is set.
@@ -152,6 +163,13 @@ impl Declarations {
             "border-width" => self.border_width = Some(length(key, value)?),
             "radius" => self.radius = Some(length(key, value)?),
             "font-size" => self.font_size = Some(length(key, value)?),
+            "gap" => self.gap = Some(length(key, value)?),
+            "layout" => {
+                self.layout = Some(
+                    LayoutSpec::from_value(value)
+                        .map_err(|e| StyleError::invalid(key, e.to_string()))?,
+                );
+            }
             "opacity" => {
                 let v = number(key, value)?;
                 if !(0.0..=1.0).contains(&v) {

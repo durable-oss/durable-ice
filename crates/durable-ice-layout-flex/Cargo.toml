@@ -1,0 +1,20 @@
+[package]
+name = "durable-ice-layout-flex"
+description = "A flexbox-style layout for durable-ice containers, solved with Cassowary"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+keywords = ["gui", "layout", "flexbox", "cassowary", "constraints"]
+
+[dependencies]
+durable-ice-layout = { workspace = true }
+cassowary = { workspace = true }
+
+[dev-dependencies]
+serde_json = { workspace = true }
+
+[lints]
+workspace = true

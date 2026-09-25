@@ -8,8 +8,8 @@
 //! Keyboard behavior follows the WAI-ARIA radio group pattern: arrow keys
 //! move the choice itself (moving focus in a radio group checks the radio
 //! it lands on), skipping disabled options and, unless
-//! [`RadioGroup::wrap`] is off, wrapping round the ends. With nothing
-//! chosen, the next option is the first enabled one. See
+//! [`RadioGroup::ends`] is [`Ends::Stop`], wrapping round the ends. With
+//! nothing chosen, the next option is the first enabled one. See
 //! [`RadioGroup::on_key`] for the details.
 //!
 //! Styled under two names: the group under `radio-group`
@@ -39,7 +39,7 @@
 
 #![forbid(unsafe_code)]
 
-use durable_ice_core::nav::{self, Move, Orientation};
+use durable_ice_core::nav::{self, Ends, Move, Orientation};
 use durable_ice_core::{Component, Key};
 
 /// The stylesheet component name each option is styled under. The group
@@ -57,6 +57,15 @@ pub struct RadioOption {
 
 impl RadioOption {
     /// An enabled option labelled `label`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use durable_ice_component_radio_group::RadioOption;
+    /// let o = RadioOption::new("Large");
+    /// assert_eq!(o.label, "Large");
+    /// assert!(!o.disabled);
+    /// ```
     pub fn new(label: impl Into<String>) -> Self {
         Self {
             label: label.into(),
@@ -65,6 +74,14 @@ impl RadioOption {
     }
 
     /// Sets whether the option is disabled.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use durable_ice_component_radio_group::RadioOption;
+    /// assert!(RadioOption::new("Large").disabled(true).disabled);
+    /// ```
+    #[must_use]
     pub fn disabled(mut self, disabled: bool) -> Self {
         self.disabled = disabled;
         self
@@ -99,7 +116,7 @@ pub struct RadioGroup {
     /// change which arrows work; see [`RadioGroup::on_key`].
     pub orientation: Orientation,
     /// Whether moving past the last option goes to the first, and back.
-    pub wrap: bool,
+    pub ends: Ends,
     /// Whether the whole group refuses every intent.
     pub disabled: bool,
 }
@@ -110,7 +127,7 @@ impl Default for RadioGroup {
             options: Vec::new(),
             selected: None,
             orientation: Orientation::Vertical,
-            wrap: true,
+            ends: Ends::Wrap,
             disabled: false,
         }
     }
@@ -136,6 +153,15 @@ impl RadioGroup {
     }
 
     /// Appends an option.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use durable_ice_component_radio_group::RadioGroup;
+    /// let g = RadioGroup::new(["Tea"]).with_option("Coffee");
+    /// assert_eq!(g.options[1].label, "Coffee");
+    /// ```
+    #[must_use]
     pub fn with_option(mut self, option: impl Into<RadioOption>) -> Self {
         self.options.push(option.into());
         self
@@ -143,24 +169,62 @@ impl RadioGroup {
 
     /// Chooses the option at `index`, as-is: see the type's docs for a
     /// disabled one.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use durable_ice_component_radio_group::RadioGroup;
+    /// assert_eq!(RadioGroup::new(["Tea", "Coffee"]).selected(1).selected, Some(1));
+    /// ```
+    #[must_use]
     pub fn selected(mut self, index: usize) -> Self {
         self.selected = Some(index);
         self
     }
 
     /// Sets how the options are laid out.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use durable_ice_component_radio_group::RadioGroup;
+    /// use durable_ice_core::Orientation;
+    /// let g = RadioGroup::new(["Tea"]).orientation(Orientation::Horizontal);
+    /// assert_eq!(g.orientation, Orientation::Horizontal);
+    /// ```
+    #[must_use]
     pub fn orientation(mut self, orientation: Orientation) -> Self {
         self.orientation = orientation;
         self
     }
 
-    /// Sets whether movement wraps round the ends. On by default.
-    pub fn wrap(mut self, wrap: bool) -> Self {
-        self.wrap = wrap;
+    /// Sets what movement does at the ends. [`Ends::Wrap`] by default.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use durable_ice_component_radio_group::{Intent, RadioGroup};
+    /// use durable_ice_core::{Component, Ends, Move};
+    /// let mut g = RadioGroup::new(["Tea", "Coffee"]).selected(1).ends(Ends::Stop);
+    /// assert_eq!(g.apply(Intent::Move(Move::Next)), None);
+    /// ```
+    #[must_use]
+    pub fn ends(mut self, ends: Ends) -> Self {
+        self.ends = ends;
         self
     }
 
     /// Sets whether the whole group is disabled.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use durable_ice_component_radio_group::{Intent, RadioGroup};
+    /// use durable_ice_core::Component;
+    /// let mut g = RadioGroup::new(["Tea"]).disabled(true);
+    /// assert_eq!(g.apply(Intent::Select(0)), None);
+    /// ```
+    #[must_use]
     pub fn disabled(mut self, disabled: bool) -> Self {
         self.disabled = disabled;
         self
@@ -175,6 +239,7 @@ impl RadioGroup {
     /// let g = RadioGroup::new(["Tea", "Coffee"]).selected(1);
     /// assert_eq!(g.selected_option().map(|o| o.label.as_str()), Some("Coffee"));
     /// ```
+    #[must_use]
     pub fn selected_option(&self) -> Option<&RadioOption> {
         self.selected.and_then(|i| self.options.get(i))
     }
@@ -191,6 +256,7 @@ impl RadioGroup {
     /// assert!(!g.is_enabled(1));
     /// assert!(!g.disabled(true).is_enabled(0));
     /// ```
+    #[must_use]
     pub fn is_enabled(&self, index: usize) -> bool {
         !self.disabled && self.options.get(index).is_some_and(|o| !o.disabled)
     }
@@ -228,7 +294,7 @@ impl RadioGroup {
         }
         match key {
             Key::Space if self.selected.is_none() => {
-                nav::step(None, self.options.len(), Move::First, self.wrap, |i| {
+                nav::step(None, self.options.len(), Move::First, self.ends, |i| {
                     !self.is_enabled(i)
                 })
                 .map(Intent::Select)
@@ -272,7 +338,7 @@ impl Component for RadioGroup {
                 self.selected,
                 self.options.len(),
                 movement,
-                self.wrap,
+                self.ends,
                 |i| !self.is_enabled(i),
             ),
         }?;
@@ -299,7 +365,7 @@ mod tests {
     fn defaults_are_vertical_wrapping_enabled_and_unchosen() {
         let g = RadioGroup::new(["a"]);
         assert_eq!(g.orientation, Orientation::Vertical);
-        assert!(g.wrap);
+        assert_eq!(g.ends, Ends::Wrap);
         assert!(!g.disabled);
         assert_eq!(g.selected, None);
         assert_eq!(g.selected_option(), None);
@@ -360,7 +426,7 @@ mod tests {
 
     #[test]
     fn moves_stop_at_the_ends_without_wrap() {
-        let mut g = four_with_second_disabled().wrap(false).selected(3);
+        let mut g = four_with_second_disabled().ends(Ends::Stop).selected(3);
         assert_eq!(g.apply(Intent::Move(Move::Next)), None);
         g.selected = Some(0);
         assert_eq!(g.apply(Intent::Move(Move::Prev)), None);

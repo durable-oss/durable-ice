@@ -65,18 +65,21 @@ pub fn button<'a, Message>(sheet: &'a Sheet, model: impl Into<Button>) -> Button
 
 impl<'a, Message> ButtonView<'a, Message> {
     /// Styles the button with `button/VARIANT` over `button`.
+    #[must_use]
     pub fn variant(mut self, variant: impl Into<String>) -> Self {
         self.variant = Some(variant.into());
         self
     }
 
     /// The message produced when the button is pressed.
+    #[must_use]
     pub fn on_press(mut self, message: Message) -> Self {
         self.on_press = Some(message);
         self
     }
 
     /// Like [`ButtonView::on_press`], but `None` leaves the button disabled.
+    #[must_use]
     pub fn on_press_maybe(mut self, message: Option<Message>) -> Self {
         self.on_press = message;
         self

@@ -29,6 +29,7 @@
 
 mod convert;
 mod key;
+pub mod layout;
 
 use std::sync::Arc;
 
@@ -36,6 +37,7 @@ use durable_ice_style::{Declarations, State, Stylesheet};
 
 pub use crate::convert::{background, border, color, fade, padding};
 pub use crate::key::key;
+pub use crate::layout::Arranged;
 
 /// A shared, cheaply cloned handle to a stylesheet.
 ///

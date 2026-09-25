@@ -99,7 +99,13 @@ pub fn choice(
             .iter()
             .position(|c| c == s)
             .map(Some)
-            .ok_or_else(|| invalid(layout, key, &format!("expected one of {}", choices.join(", ")))),
+            .ok_or_else(|| {
+                invalid(
+                    layout,
+                    key,
+                    &format!("expected one of {}", choices.join(", ")),
+                )
+            }),
         Some(_) => Err(invalid(layout, key, "expected a keyword")),
     }
 }

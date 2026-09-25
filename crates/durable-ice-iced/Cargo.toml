@@ -12,6 +12,7 @@ keywords = ["gui", "iced", "style", "widget"]
 [dependencies]
 durable-ice-core = { workspace = true }
 durable-ice-style = { workspace = true }
+durable-ice-layout = { workspace = true }
 iced = { workspace = true }
 
 [lints]

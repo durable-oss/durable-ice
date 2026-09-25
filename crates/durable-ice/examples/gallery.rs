@@ -21,6 +21,7 @@ use durable_ice::container::iced::container;
 use durable_ice::iced::Sheet;
 use durable_ice::radio_group::{self, RadioGroup, iced::radio_group};
 use durable_ice::select::{self, Select, iced::select};
+use durable_ice::slider::{self, Slider, iced::slider};
 use durable_ice::style::Stylesheet;
 use durable_ice::tabs::{self, Tab, Tabs, iced::tabs};
 use durable_ice::text_input::{self, TextInput, iced::text_input};
@@ -48,6 +49,7 @@ enum Message {
     Name(text_input::Intent),
     Radio(radio_group::Intent),
     Select(select::Intent),
+    Volume(slider::Intent),
 }
 
 struct Gallery {
@@ -61,6 +63,7 @@ struct Gallery {
     name: TextInput,
     radio: RadioGroup,
     select: Select,
+    volume: Slider,
     log: String,
 }
 
@@ -77,12 +80,14 @@ impl Gallery {
                 Tab::new("Inputs"),
                 Tab::new("Archived").disabled(true),
                 Tab::new("Choices"),
+                Tab::new("Layouts"),
             ]),
             checkbox: Checkbox::new("Send me updates").indeterminate(),
             toggle: Toggle::new("Dark mode").on(true),
             name: TextInput::new("Your name").max_len(24),
             radio: RadioGroup::new(["Email", "Phone", "Carrier pigeon"]).selected(0),
             select: Select::new(["Small", "Medium", "Large"]).placeholder("Pick a size"),
+            volume: Slider::new(0.0..=100.0).step(5.0).value(40.0),
             log: String::from("Nothing yet"),
         };
         gallery.reload();
@@ -131,10 +136,52 @@ impl Gallery {
             Message::Name(i) => self.name.apply(i).map(|c| format!("name: {c:?}")),
             Message::Radio(i) => self.radio.apply(i).map(|c| format!("radio: {c:?}")),
             Message::Select(i) => self.select.apply(i).map(|c| format!("select: {c:?}")),
+            Message::Volume(i) => self.volume.apply(i).map(|c| format!("volume: {c:?}")),
         };
         if let Some(change) = change {
             self.log = change;
         }
+    }
+
+    /// Every layout, each driven entirely by the stylesheet: the
+    /// containers below name only a variant, and `gallery.trongo` says how
+    /// that variant arranges its children.
+    fn layouts(&self) -> Element<'_, Message> {
+        let s = &self.sheet;
+        let cell = |label: &'static str| container(s, text(label)).variant("cell");
+
+        column![
+            text("split-x: equal columns"),
+            container(s, cell("One"))
+                .push(cell("Two"))
+                .push(cell("Three"))
+                .variant("split-x")
+                .width(Length::Fill),
+            text("split-y: equal rows"),
+            container(s, cell("Top"))
+                .push(cell("Middle"))
+                .push(cell("Bottom"))
+                .variant("split-y")
+                .width(Length::Fill)
+                .height(150),
+            text("flex: space-between, centered"),
+            container(s, text("Toolbar"))
+                .push(
+                    button(s, "Save")
+                        .variant("primary")
+                        .on_press(Message::Increment)
+                )
+                .variant("toolbar")
+                .width(Length::Fill),
+            text("flex: grow 0, 1 and 2"),
+            container(s, cell("fixed"))
+                .push(cell("grow 1"))
+                .push(cell("grow 2"))
+                .variant("flex-grow")
+                .width(Length::Fill),
+        ]
+        .spacing(10)
+        .into()
     }
 
     fn view(&self) -> Element<'_, Message> {
@@ -144,11 +191,15 @@ impl Gallery {
             0 => column![
                 row![
                     button(s, "Increment").on_press(Message::Increment),
-                    button(s, "Save").variant("primary").on_press(Message::Increment),
+                    button(s, "Save")
+                        .variant("primary")
+                        .on_press(Message::Increment),
                     button(s, "Reset")
                         .variant("danger")
                         .on_press_maybe((self.count > 0).then_some(Message::Reset)),
-                    button(s, "Ghost").variant("ghost").on_press(Message::Increment),
+                    button(s, "Ghost")
+                        .variant("ghost")
+                        .on_press(Message::Increment),
                     button(s, "Disabled"),
                 ]
                 .spacing(8),
@@ -160,15 +211,23 @@ impl Gallery {
                 text_input(s, &self.name).on_intent(Message::Name),
                 checkbox(s, &self.checkbox).on_intent(Message::Checkbox),
                 toggle(s, &self.toggle).on_intent(Message::Toggle),
+                row![
+                    text("Volume"),
+                    slider(s, &self.volume).on_intent(Message::Volume),
+                    text(format!("{:.0}", self.volume.value)).width(32),
+                ]
+                .spacing(12)
+                .align_y(iced::Center),
             ]
             .spacing(16)
             .into(),
-            _ => column![
+            3 => column![
                 radio_group(s, &self.radio).on_intent(Message::Radio),
                 select(s, &self.select).on_intent(Message::Select),
             ]
             .spacing(16)
             .into(),
+            _ => self.layouts(),
         };
 
         let status = match &self.error {

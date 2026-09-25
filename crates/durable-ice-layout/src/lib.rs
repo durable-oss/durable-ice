@@ -70,6 +70,7 @@
 
 mod geometry;
 pub mod params;
+mod spec;
 
 use std::fmt::Debug;
 
@@ -77,6 +78,7 @@ use thiserror::Error;
 
 pub use crate::geometry::{Rect, Size};
 pub use crate::params::Params;
+pub use crate::spec::LayoutSpec;
 
 /// Re-exported so [`register_layout!`] expands without the calling crate
 /// needing its own dependency on the registry.
@@ -161,12 +163,18 @@ pub enum LayoutError {
 /// Builds a layout from its parameters.
 pub type BuildFn = fn(&Params) -> Result<Box<dyn Layout>, LayoutError>;
 
+/// Checks one child's parameters.
+pub type CheckChildFn = fn(&Params) -> Result<(), LayoutError>;
+
 /// A registered layout. Create these with [`register_layout!`].
 pub struct LayoutFactory {
     /// The name stylesheets use.
     pub name: &'static str,
     /// The constructor.
     pub build: BuildFn,
+    /// Validates a child's parameters, for layouts that read any. `None`
+    /// means children take no parameters, and any given are an error.
+    pub check_child: Option<CheckChildFn>,
 }
 
 inventory::collect!(LayoutFactory);
@@ -175,7 +183,8 @@ inventory::collect!(LayoutFactory);
 ///
 /// The second argument is a [`BuildFn`]: it gets the layout's parameters
 /// from the stylesheet and returns the layout, or an error naming the bad
-/// parameter. Registration happens at link time; a crate that registers
+/// parameter. An optional third, a [`CheckChildFn`], validates each
+/// child's parameters; leave it out for layouts whose children take none. Registration happens at link time; a crate that registers
 /// layouts must be linked into the final binary for them to exist, which
 /// a plain `use some_layout_crate as _;` guarantees.
 ///
@@ -186,7 +195,12 @@ inventory::collect!(LayoutFactory);
 macro_rules! register_layout {
     ($name:expr, $build:expr) => {
         $crate::inventory::submit! {
-            $crate::LayoutFactory { name: $name, build: $build }
+            $crate::LayoutFactory { name: $name, build: $build, check_child: None }
+        }
+    };
+    ($name:expr, $build:expr, $check_child:expr) => {
+        $crate::inventory::submit! {
+            $crate::LayoutFactory { name: $name, build: $build, check_child: Some($check_child) }
         }
     };
 }
@@ -208,16 +222,38 @@ macro_rules! register_layout {
 /// assert!(err.to_string().contains("no-such-layout"));
 /// ```
 pub fn build(name: &str, params: &Params) -> Result<Box<dyn Layout>, LayoutError> {
-    match inventory::iter::<LayoutFactory>
+    (factory(name)?.build)(params)
+}
+
+/// Checks one child's parameters against the layout registered as `name`.
+///
+/// # Errors
+///
+/// Returns [`LayoutError::Unknown`] if nothing is registered as `name`,
+/// or [`LayoutError::InvalidParam`] if the parameters are wrong for it;
+/// for a layout whose children take no parameters, any at all.
+///
+/// # Examples
+///
+/// ```
+/// let err = durable_ice_layout::check_child("no-such-layout", &Default::default()).unwrap_err();
+/// assert!(matches!(err, durable_ice_layout::LayoutError::Unknown { .. }));
+/// ```
+pub fn check_child(name: &str, params: &Params) -> Result<(), LayoutError> {
+    match factory(name)?.check_child {
+        Some(check) => check(params),
+        None => params::only(params, name, &[]),
+    }
+}
+
+fn factory(name: &str) -> Result<&'static LayoutFactory, LayoutError> {
+    inventory::iter::<LayoutFactory>
         .into_iter()
         .find(|f| f.name == name)
-    {
-        Some(factory) => (factory.build)(params),
-        None => Err(LayoutError::Unknown {
+        .ok_or_else(|| LayoutError::Unknown {
             name: name.to_owned(),
             known: names().join(", "),
-        }),
-    }
+        })
 }
 
 /// Every registered layout name, sorted.
@@ -275,6 +311,14 @@ mod tests {
     fn unknown_names_list_what_exists() {
         let err = build("nope", &Params::new()).unwrap_err().to_string();
         assert!(err.contains("nope") && err.contains("fixed-test"), "{err}");
+    }
+
+    #[test]
+    fn children_of_a_layout_without_a_checker_take_no_parameters() {
+        assert!(check_child("fixed-test", &Params::new()).is_ok());
+        let mut p = Params::new();
+        p.insert("grow".into(), 1.into());
+        assert!(check_child("fixed-test", &p).is_err());
     }
 
     #[test]

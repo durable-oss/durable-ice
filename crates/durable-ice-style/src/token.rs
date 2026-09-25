@@ -7,6 +7,7 @@
 //! | Token                                  | Sets                          |
 //! | -------------------------------------- | ----------------------------- |
 //! | `p-N` `px-N` `py-N` `pt-N` `pr-N` `pb-N` `pl-N` | padding, `N × 4px`   |
+//! | `gap-N`                                | space between children, `N × 4px` |
 //! | `bg-COLOR`                             | background                    |
 //! | `text-COLOR`, `c-COLOR`                | text color                    |
 //! | `text-xs` … `text-6xl`                 | font size                     |
@@ -174,6 +175,7 @@ pub fn apply(token: &str, decl: &mut Declarations) -> Result<()> {
                 _ => set(sides, false, false, false, true),
             }
         }
+        "gap" => decl.gap = Some(spacing(token, value)?),
         "bg" => decl.background = Some(color(token, value)?),
         "accent" => decl.accent = Some(color(token, value)?),
         "placeholder" => decl.placeholder = Some(color(token, value)?),
@@ -290,6 +292,13 @@ mod tests {
         assert_eq!(decl("p-px").padding, Sides::all(1.0));
         assert_eq!(decl("pl-[10px]").padding.left, Some(10.0));
         assert_eq!(decl("pt-[0.5rem]").padding.top, Some(8.0));
+    }
+
+    #[test]
+    fn gap_uses_the_spacing_scale() {
+        assert_eq!(decl("gap-2").gap, Some(8.0));
+        assert_eq!(decl("gap-px").gap, Some(1.0));
+        assert_eq!(decl("gap-[6px]").gap, Some(6.0));
     }
 
     #[test]

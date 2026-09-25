@@ -49,6 +49,11 @@
  :toggle          {:uno [:bg-stone-700 :accent-stone-300 (fg :ink)
                          (checked :bg-amber-400 :accent-stone-950)]}
 
+ :slider          {:uno [:bg-stone-700 :accent-amber-400 :rounded
+                         (hover :accent-amber-300)
+                         (active :accent-amber-500)
+                         (disabled :op-40)]}
+
  :text-input      {:uno [(bg :ground) :border :border-stone-700 :rounded-md :px-3 :py-2
                          (fg :ink) (str "placeholder-" (get c :muted)) :accent-amber-400/40
                          (hover :border-stone-500)
@@ -63,4 +68,14 @@
                          (hover :border-stone-500)
                          (focus :border-amber-400)]}
  :select-menu     {:uno [(bg :raised) (fg :ink) :border :border-stone-700 :rounded-md
-                         (selected :bg-amber-400 :text-stone-950)]}}
+                         (selected :bg-amber-400 :text-stone-950)]}
+
+ ; Layouts. Padding and gap are ordinary tokens; the layout only divides
+ ; or distributes what is left.
+ :container/cell      {:uno [(bg :raised) :border :border-stone-700 :rounded :p-2]}
+ :container/split-x   {:uno [:gap-2] :layout "split-x"}
+ :container/split-y   {:uno [:gap-2] :layout "split-y"}
+ :container/toolbar   {:uno [(bg :ground) :p-2 :rounded-md :border :border-stone-700]
+                       :layout {:kind "flex" :justify "space-between" :align "center"}}
+ :container/flex-grow {:uno [:gap-2]
+                       :layout {:kind "flex" :children [{} {:grow 1} {:grow 2}]}}}

@@ -10,8 +10,8 @@
 //! pattern's recommendation when panels are cheap to show, and it keeps
 //! the model to one index. Apps whose panels are expensive to build can
 //! defer the work on [`Change::Selected`] themselves. Arrows skip
-//! disabled tabs and, unless [`Tabs::wrap`] is off, wrap round the ends;
-//! Home and End go to the first and last enabled tab.
+//! disabled tabs and, unless [`Tabs::ends`] is [`Ends::Stop`], wrap
+//! round the ends; Home and End go to the first and last enabled tab.
 //!
 //! Styled under two names: the bar under `tabs` ([`Tabs::NAME`]), and each
 //! tab under `tab` ([`TAB`]). A tab is drawn `selected:` (the same state as
@@ -38,7 +38,7 @@
 
 #![forbid(unsafe_code)]
 
-use durable_ice_core::nav::{self, Move, Orientation};
+use durable_ice_core::nav::{self, Ends, Move, Orientation};
 use durable_ice_core::{Component, Key};
 
 /// The stylesheet component name each tab is styled under. The bar
@@ -56,6 +56,15 @@ pub struct Tab {
 
 impl Tab {
     /// An enabled tab labelled `label`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use durable_ice_component_tabs::Tab;
+    /// let t = Tab::new("Settings");
+    /// assert_eq!(t.label, "Settings");
+    /// assert!(!t.disabled);
+    /// ```
     pub fn new(label: impl Into<String>) -> Self {
         Self {
             label: label.into(),
@@ -64,6 +73,14 @@ impl Tab {
     }
 
     /// Sets whether the tab is disabled.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use durable_ice_component_tabs::Tab;
+    /// assert!(Tab::new("Admin").disabled(true).disabled);
+    /// ```
+    #[must_use]
     pub fn disabled(mut self, disabled: bool) -> Self {
         self.disabled = disabled;
         self
@@ -103,7 +120,7 @@ pub struct Tabs {
     /// this way: a row for horizontal, a column for vertical.
     pub orientation: Orientation,
     /// Whether moving past the last tab goes to the first, and back.
-    pub wrap: bool,
+    pub ends: Ends,
 }
 
 impl Default for Tabs {
@@ -112,7 +129,7 @@ impl Default for Tabs {
             tabs: Vec::new(),
             selected: 0,
             orientation: Orientation::Horizontal,
-            wrap: true,
+            ends: Ends::Wrap,
         }
     }
 }
@@ -139,6 +156,15 @@ impl Tabs {
     }
 
     /// Appends a tab.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use durable_ice_component_tabs::Tabs;
+    /// let tabs = Tabs::new(["General"]).with_tab("Advanced");
+    /// assert_eq!(tabs.tabs[1].label, "Advanced");
+    /// ```
+    #[must_use]
     pub fn with_tab(mut self, tab: impl Into<Tab>) -> Self {
         self.tabs.push(tab.into());
         self
@@ -146,20 +172,48 @@ impl Tabs {
 
     /// Selects the tab at `index`, as-is: see the type's docs for a
     /// disabled one.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use durable_ice_component_tabs::Tabs;
+    /// assert_eq!(Tabs::new(["a", "b"]).selected(1).selected, 1);
+    /// ```
+    #[must_use]
     pub fn selected(mut self, index: usize) -> Self {
         self.selected = index;
         self
     }
 
     /// Sets which arrow keys move between tabs, and how they are laid out.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use durable_ice_component_tabs::Tabs;
+    /// use durable_ice_core::Orientation;
+    /// let tabs = Tabs::new(["a", "b"]).orientation(Orientation::Vertical);
+    /// assert_eq!(tabs.orientation, Orientation::Vertical);
+    /// ```
+    #[must_use]
     pub fn orientation(mut self, orientation: Orientation) -> Self {
         self.orientation = orientation;
         self
     }
 
-    /// Sets whether movement wraps round the ends. On by default.
-    pub fn wrap(mut self, wrap: bool) -> Self {
-        self.wrap = wrap;
+    /// Sets what movement does at the ends. [`Ends::Wrap`] by default.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use durable_ice_component_tabs::{Intent, Tabs};
+    /// use durable_ice_core::{Component, Ends, Move};
+    /// let mut tabs = Tabs::new(["a", "b"]).selected(1).ends(Ends::Stop);
+    /// assert_eq!(tabs.apply(Intent::Move(Move::Next)), None);
+    /// ```
+    #[must_use]
+    pub fn ends(mut self, ends: Ends) -> Self {
+        self.ends = ends;
         self
     }
 
@@ -172,6 +226,7 @@ impl Tabs {
     /// assert_eq!(Tabs::new(["a", "b"]).selected_tab().map(|t| t.label.as_str()), Some("a"));
     /// assert_eq!(Tabs::new(Vec::<&str>::new()).selected_tab(), None);
     /// ```
+    #[must_use]
     pub fn selected_tab(&self) -> Option<&Tab> {
         self.tabs.get(self.selected)
     }
@@ -232,7 +287,7 @@ impl Component for Tabs {
                 Some(self.selected),
                 self.tabs.len(),
                 movement,
-                self.wrap,
+                self.ends,
                 |i| self.is_disabled(i),
             ),
         }?;
@@ -259,7 +314,7 @@ mod tests {
     fn defaults_are_horizontal_and_wrapping() {
         let t = Tabs::new(["a"]);
         assert_eq!(t.orientation, Orientation::Horizontal);
-        assert!(t.wrap);
+        assert_eq!(t.ends, Ends::Wrap);
         assert_eq!(t.selected, 0);
     }
 
@@ -319,7 +374,7 @@ mod tests {
 
     #[test]
     fn moves_stop_at_the_ends_without_wrap() {
-        let mut t = four_with_second_disabled().wrap(false).selected(3);
+        let mut t = four_with_second_disabled().ends(Ends::Stop).selected(3);
         assert_eq!(t.apply(Intent::Move(Move::Next)), None);
         assert_eq!(t.selected, 3);
         t.selected = 0;
