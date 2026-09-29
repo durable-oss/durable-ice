@@ -184,9 +184,16 @@ const STATUSES: [(pick_list::Status, &[State]); 4] = [
     ),
 ];
 
-/// The position of `status` in [`STATUSES`].
-fn status_index(status: pick_list::Status) -> usize {
-    STATUSES.iter().position(|(s, _)| *s == status).unwrap_or(0)
+/// Where `status` sits in [`STATUSES`]. A `match` rather than a search,
+/// so a status a new iced adds is a compile error here, not a widget
+/// silently drawn idle.
+fn slot(status: pick_list::Status) -> usize {
+    match status {
+        pick_list::Status::Active => 0,
+        pick_list::Status::Hovered => 1,
+        pick_list::Status::Opened { is_hovered: false } => 2,
+        pick_list::Status::Opened { is_hovered: true } => 3,
+    }
 }
 
 /// The field's iced style for one status, over iced's own pick list.
@@ -311,9 +318,7 @@ impl<'a, Message: Clone + 'a> From<SelectView<'a, Message>> for Element<'a, Mess
             let mut list = pick_list(Vec::<Inert>::new(), None::<Inert>, |never| match never {})
                 .placeholder(label)
                 .padding(pad)
-                .style(move |theme, status| {
-                    style(&field[status_index(status)], theme, status, shows_value)
-                })
+                .style(move |theme, status| style(&field[slot(status)], theme, status, shows_value))
                 .menu_style(menu);
             if let Some(size) = size {
                 list = list.text_size(size);
@@ -333,7 +338,7 @@ impl<'a, Message: Clone + 'a> From<SelectView<'a, Message>> for Element<'a, Mess
         .padding(pad)
         .on_open(open)
         .on_close(close)
-        .style(move |theme, status| style(&field[status_index(status)], theme, status, false))
+        .style(move |theme, status| style(&field[slot(status)], theme, status, false))
         .menu_style(menu);
         if !model.placeholder.is_empty() {
             list = list.placeholder(model.placeholder.clone());
@@ -378,7 +383,7 @@ mod tests {
             v = v.variant(name);
         }
         let field = v.resolve_field();
-        style(&field[status_index(status)], &Theme::Dark, status, false)
+        style(&field[slot(status)], &Theme::Dark, status, false)
     }
 
     fn menu_styled(sheet: &Sheet) -> menu::Style {
@@ -551,5 +556,12 @@ mod tests {
         let _: Element<'_, Intent> = select(&s, &live).on_intent(|i| i).into();
         let _: Element<'_, Intent> = select(&s, &off).on_intent(|i| i).into();
         let _: Element<'_, Intent> = select(&s, &live).into();
+    }
+
+    #[test]
+    fn every_status_has_its_own_slot() {
+        for (i, entry) in STATUSES.iter().enumerate() {
+            assert_eq!(slot(entry.0), i);
+        }
     }
 }

@@ -11,12 +11,28 @@ workspace shares one version.
 
 - Slider (`durable-ice-component-slider` and its iced adapter): a
   number picked from a range in steps, with WAI-ARIA keyboard intents.
+- Split pane (`durable-ice-component-split-pane` and its iced adapter):
+  two panes with a divider dragged to resize them, kept as a ratio so
+  the split survives window resizes, with per-pane pixel minimums,
+  Escape to cancel a drag, and WAI-ARIA window-splitter keys once the
+  divider is clicked.
 - `durable_ice_core::Ends`, which says whether keyboard movement wraps
   round the ends of a list (`Ends::Wrap`) or stops at them
   (`Ends::Stop`).
 - `#[must_use]` on builder methods and pure queries, so a dropped
   `Button::new("Save").disabled(true)` is a warning, not a silent no-op.
 - Doc examples on every builder method of the headless components.
+- Button adapter: `on_intent`, which sends `Intent::Press` for an app
+  that keeps the `Button` model, as every other adapter does.
+- `durable_ice_iced::text_color` and `durable_ice_iced::container_style`,
+  shared by the adapters that each had their own copy.
+
+### Internal
+
+- Adapters look up a widget's resolved style by an exhaustive `match`
+  on iced's status instead of searching a table and falling back to the
+  idle style. A status a future iced adds is now a compile error rather
+  than a widget silently drawn idle.
 
 ### Changed
 
@@ -31,6 +47,10 @@ workspace shares one version.
   as `Intent::Move(Move::Prev)` does. Down still opens it at the choice.
 
 ### Fixed
+
+- Button adapter: whether a press counts is now decided by
+  `Button::apply`, not by the adapter reading `disabled` itself, so the
+  rule lives in the button crate alone as its docs promise.
 
 - Select: a select disabled while its list was open could never close
   it. `Intent::Close`, and Escape, are now accepted while disabled.

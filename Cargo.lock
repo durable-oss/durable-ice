@@ -530,6 +530,8 @@ dependencies = [
  "durable-ice-component-select-adapter-iced",
  "durable-ice-component-slider",
  "durable-ice-component-slider-adapter-iced",
+ "durable-ice-component-split-pane",
+ "durable-ice-component-split-pane-adapter-iced",
  "durable-ice-component-tabs",
  "durable-ice-component-tabs-adapter-iced",
  "durable-ice-component-text-input",
@@ -651,6 +653,24 @@ name = "durable-ice-component-slider-adapter-iced"
 version = "0.1.0"
 dependencies = [
  "durable-ice-component-slider",
+ "durable-ice-core",
+ "durable-ice-iced",
+ "durable-ice-style",
+ "iced",
+]
+
+[[package]]
+name = "durable-ice-component-split-pane"
+version = "0.1.0"
+dependencies = [
+ "durable-ice-core",
+]
+
+[[package]]
+name = "durable-ice-component-split-pane-adapter-iced"
+version = "0.1.0"
+dependencies = [
+ "durable-ice-component-split-pane",
  "durable-ice-core",
  "durable-ice-iced",
  "durable-ice-style",

@@ -42,11 +42,11 @@
 
 use durable_ice_component_container::Container;
 use durable_ice_core::Component;
-use durable_ice_iced::{Arranged, Sheet, background, border, color, fade, padding};
+use durable_ice_iced::{Arranged, Sheet, container_style, padding};
 use durable_ice_layout::Params;
 use durable_ice_style::{Declarations, State};
 use iced::widget::{Column, container as iced_container};
-use iced::{Element, Length, Theme};
+use iced::{Element, Length};
 
 /// A container view, styled by the `container` rule and, optionally, one
 /// `container/VARIANT` rule. Build one with [`container`].
@@ -124,15 +124,6 @@ impl<'a, Message> ContainerView<'a, Message> {
     }
 }
 
-fn style(d: &Declarations, _theme: &Theme) -> iced_container::Style {
-    iced_container::Style {
-        background: background(d, None),
-        text_color: d.text_color.map(|c| fade(color(c), d)),
-        border: border(d, iced::Border::default()),
-        ..iced_container::Style::default()
-    }
-}
-
 /// Stylesheet child parameters with code's laid over them, key by key.
 fn merged_params(d: &Declarations, index: usize, from_code: Params) -> Params {
     let mut params = d
@@ -198,7 +189,7 @@ impl<'a, Message: 'a> From<ContainerView<'a, Message>> for Element<'a, Message> 
         iced_container(content)
             .width(view.width)
             .height(view.height)
-            .style(move |theme| style(&d, theme))
+            .style(move |_theme| container_style(&d))
             .into()
     }
 }
@@ -220,7 +211,7 @@ mod tests {
 
     #[test]
     fn an_unstyled_container_is_invisible() {
-        let s = style(&Declarations::default(), &Theme::Dark);
+        let s = container_style(&Declarations::default());
         assert_eq!(s.background, None);
         assert_eq!(s.text_color, None);
         assert_eq!(s.border.width, 0.0);
@@ -230,7 +221,7 @@ mod tests {
     fn variants_resolve() {
         let sheet = sheet(r#"{:container/panel {:uno [:bg-white :border :op-50]}}"#);
         let d = sheet.resolve(Container::NAME, Some("panel"), &[State::Idle]);
-        let s = style(&d, &Theme::Dark);
+        let s = container_style(&d);
         assert_eq!(
             s.background,
             Some(iced::Background::Color(iced::Color::WHITE.scale_alpha(0.5)))

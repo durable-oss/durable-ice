@@ -153,9 +153,15 @@ const STATUSES: [(Status, &[State]); 3] = [
     (Status::Dragged, &[State::Pressed]),
 ];
 
-/// The position of `status` in [`STATUSES`].
-fn status_index(status: Status) -> usize {
-    STATUSES.iter().position(|(s, _)| *s == status).unwrap_or(0)
+/// Where `status` sits in [`STATUSES`]. A `match` rather than a search,
+/// so a status a new iced adds is a compile error here, not a widget
+/// silently drawn idle.
+fn slot(status: Status) -> usize {
+    match status {
+        Status::Active => 0,
+        Status::Hovered => 1,
+        Status::Dragged => 2,
+    }
 }
 
 /// The iced style for one status, over iced's own default slider.
@@ -248,7 +254,7 @@ impl<'a, Message: Clone + 'a> From<SliderView<'a, Message>> for Element<'a, Mess
         }
         let resolved = [idle, hovered, dragged];
         let widget: Element<'a, Message> = widget
-            .style(move |theme, status| style(&resolved[status_index(status)], theme, status))
+            .style(move |theme, status| style(&resolved[slot(status)], theme, status))
             .into();
 
         if model.disabled {
@@ -285,7 +291,7 @@ mod tests {
             v = v.variant(name);
         }
         let resolved = v.resolve();
-        style(&resolved[status_index(status)], &Theme::Dark, status)
+        style(&resolved[slot(status)], &Theme::Dark, status)
     }
 
     fn solid(c: iced::Color) -> Background {
@@ -396,5 +402,12 @@ mod tests {
         let _: Element<'_, Intent> = slider(&s, &model).on_intent(|i| i).into();
         let off = Slider::default().disabled(true);
         let _: Element<'_, Intent> = slider(&s, &off).on_intent(|i| i).width(100).into();
+    }
+
+    #[test]
+    fn every_status_has_its_own_slot() {
+        for (i, entry) in STATUSES.iter().enumerate() {
+            assert_eq!(slot(entry.0), i);
+        }
     }
 }

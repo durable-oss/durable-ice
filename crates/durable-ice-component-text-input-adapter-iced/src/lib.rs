@@ -143,6 +143,19 @@ const STATUSES: [(Status, &[State]); 5] = [
     (Status::Disabled, &[State::Disabled]),
 ];
 
+/// Where `status` sits in [`STATUSES`]. A `match` rather than a search,
+/// so a status a new iced adds is a compile error here, not a widget
+/// silently drawn idle.
+fn slot(status: Status) -> usize {
+    match status {
+        Status::Active => 0,
+        Status::Hovered => 1,
+        Status::Focused { is_hovered: false } => 2,
+        Status::Focused { is_hovered: true } => 3,
+        Status::Disabled => 4,
+    }
+}
+
 /// The iced style for one status, over iced's default text input.
 ///
 /// The text color colors both the value and the icon. `accent` is the
@@ -193,7 +206,7 @@ impl<'a, Message: Clone + 'a> From<TextInputView<'a, Message>> for Element<'a, M
 
         input
             .style(move |theme, status| {
-                let i = STATUSES.iter().position(|(s, _)| *s == status).unwrap_or(0);
+                let i = slot(status);
                 style(&resolved[i], theme, status)
             })
             .into()
@@ -218,7 +231,7 @@ mod tests {
             t = t.variant(v);
         }
         let resolved = t.resolve();
-        let i = STATUSES.iter().position(|(s, _)| *s == status).unwrap();
+        let i = slot(status);
         style(&resolved[i], &Theme::Dark, status)
     }
 
@@ -312,5 +325,12 @@ mod tests {
         let _: Element<'_, Intent> = text_input(&s, &model).into();
         let off = model.clone().disabled(true);
         let _: Element<'_, Intent> = text_input(&s, &off).on_intent(|i| i).into();
+    }
+
+    #[test]
+    fn every_status_has_its_own_slot() {
+        for (i, entry) in STATUSES.iter().enumerate() {
+            assert_eq!(slot(entry.0), i);
+        }
     }
 }

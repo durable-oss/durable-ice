@@ -36,6 +36,8 @@ durable-ice-component-select = { workspace = true }
 durable-ice-component-select-adapter-iced = { workspace = true, optional = true }
 durable-ice-component-slider = { workspace = true }
 durable-ice-component-slider-adapter-iced = { workspace = true, optional = true }
+durable-ice-component-split-pane = { workspace = true }
+durable-ice-component-split-pane-adapter-iced = { workspace = true, optional = true }
 
 [dev-dependencies]
 iced = { workspace = true }
@@ -58,6 +60,7 @@ iced = [
     "dep:durable-ice-component-radio-group-adapter-iced",
     "dep:durable-ice-component-select-adapter-iced",
     "dep:durable-ice-component-slider-adapter-iced",
+    "dep:durable-ice-component-split-pane-adapter-iced",
 ]
 # The wgpu renderer, in addition to the tiny-skia fallback.
 gpu = ["iced", "iced/wgpu"]

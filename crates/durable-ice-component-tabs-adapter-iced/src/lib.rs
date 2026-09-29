@@ -63,7 +63,7 @@
 
 use durable_ice_component_tabs::{Intent, TAB, Tabs};
 use durable_ice_core::{Component, Orientation};
-use durable_ice_iced::{Sheet, background, border, color, fade, padding};
+use durable_ice_iced::{Sheet, background, border, color, container_style, fade, padding};
 use durable_ice_style::{Declarations, State};
 use iced::widget::{Column, Row, button as iced_button, container as iced_container, text};
 use iced::{Element, Theme};
@@ -163,6 +163,18 @@ const STATUSES: [(iced_button::Status, State); 4] = [
     (iced_button::Status::Disabled, State::Disabled),
 ];
 
+/// Where `status` sits in [`STATUSES`]. A `match` rather than a search,
+/// so a status a new iced adds is a compile error here, not a widget
+/// silently drawn idle.
+fn slot(status: iced_button::Status) -> usize {
+    match status {
+        iced_button::Status::Active => 0,
+        iced_button::Status::Hovered => 1,
+        iced_button::Status::Pressed => 2,
+        iced_button::Status::Disabled => 3,
+    }
+}
+
 /// The iced style for one tab in one status.
 ///
 /// Unset fields fall back to iced's primary button for the selected tab
@@ -184,17 +196,6 @@ fn style(
         text_color: fade(d.text_color.map_or(fallback.text_color, color), d),
         border: border(d, fallback.border),
         ..fallback
-    }
-}
-
-/// The iced style for the bar: like a container, transparent unless the
-/// stylesheet says otherwise.
-fn bar_style(d: &Declarations) -> iced_container::Style {
-    iced_container::Style {
-        background: background(d, None),
-        text_color: d.text_color.map(|c| fade(color(c), d)),
-        border: border(d, iced::Border::default()),
-        ..iced_container::Style::default()
     }
 }
 
@@ -223,7 +224,7 @@ impl<'a, Message: Clone + 'a> From<TabsView<'a, Message>> for Element<'a, Messag
                     .padding(padding(&idle.padding, iced_button::DEFAULT_PADDING))
                     .on_press_maybe(on_press)
                     .style(move |theme, status| {
-                        let s = STATUSES.iter().position(|(s, _)| *s == status).unwrap_or(0);
+                        let s = slot(status);
                         style(&resolved[s], theme, status, selected)
                     })
                     .into()
@@ -240,7 +241,7 @@ impl<'a, Message: Clone + 'a> From<TabsView<'a, Message>> for Element<'a, Messag
             .resolve(Tabs::NAME, view.variant.as_deref(), &[State::Idle]);
         iced_container(content)
             .padding(padding(&bar.padding, iced::Padding::ZERO))
-            .style(move |_theme| bar_style(&bar))
+            .style(move |_theme| container_style(&bar))
             .into()
     }
 }
@@ -274,7 +275,7 @@ mod tests {
             v = v.variant(variant);
         }
         let resolved = v.resolve(index);
-        let i = STATUSES.iter().position(|(s, _)| *s == status).unwrap();
+        let i = slot(status);
         style(&resolved[i], &Theme::Dark, status, index == model.selected)
     }
 
@@ -363,13 +364,13 @@ mod tests {
 
     #[test]
     fn the_bar_is_styled_under_tabs_and_invisible_unstyled() {
-        let unstyled = bar_style(&Declarations::default());
+        let unstyled = container_style(&Declarations::default());
         assert_eq!(unstyled.background, None);
         assert_eq!(unstyled.border.width, 0.0);
 
         let s = sheet(r#"{:tabs {:uno [:bg-white :border]}}"#);
         let d = s.resolve(Tabs::NAME, None, &[State::Idle]);
-        let styled = bar_style(&d);
+        let styled = container_style(&d);
         assert_eq!(styled.background, bg(iced::Color::WHITE));
         assert_eq!(styled.border.width, 1.0);
     }
@@ -381,5 +382,12 @@ mod tests {
         let _: Element<'_, Intent> = tabs(&s, &m).on_intent(|i| i).into();
         let m = m.orientation(Orientation::Vertical);
         let _: Element<'_, Intent> = tabs(&s, &m).spacing(4.0).into();
+    }
+
+    #[test]
+    fn every_status_has_its_own_slot() {
+        for (i, entry) in STATUSES.iter().enumerate() {
+            assert_eq!(slot(entry.0), i);
+        }
     }
 }

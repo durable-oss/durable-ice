@@ -169,3 +169,14 @@ pub mod slider {
         pub use durable_ice_component_slider_adapter_iced::*;
     }
 }
+
+/// The split pane: [`durable_ice_component_split_pane`], and its iced adapter under `iced`.
+pub mod split_pane {
+    pub use durable_ice_component_split_pane::*;
+
+    /// Draws the split pane with iced.
+    #[cfg(feature = "iced")]
+    pub mod iced {
+        pub use durable_ice_component_split_pane_adapter_iced::*;
+    }
+}

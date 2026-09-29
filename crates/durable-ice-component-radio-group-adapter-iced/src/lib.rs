@@ -82,7 +82,9 @@
 
 use durable_ice_component_radio_group::{Intent, RADIO, RadioGroup};
 use durable_ice_core::{Component, Orientation};
-use durable_ice_iced::{Sheet, background, border, color, fade, padding};
+use durable_ice_iced::{
+    Sheet, background, border, color, container_style, fade, padding, text_color,
+};
 use durable_ice_style::{Declarations, State};
 use iced::widget::radio::{self as iced_radio, Status};
 use iced::widget::{Column, Row, container as iced_container, radio, text};
@@ -214,6 +216,18 @@ const STATUSES: [(Status, State, bool); 4] = [
     (Status::Hovered { is_selected: true }, State::Hovered, true),
 ];
 
+/// Where `status` sits in [`STATUSES`]. A `match` rather than a search,
+/// so a status a new iced adds is a compile error here, not a widget
+/// silently drawn idle.
+fn slot(status: Status) -> usize {
+    match status {
+        Status::Active { is_selected: false } => 0,
+        Status::Active { is_selected: true } => 1,
+        Status::Hovered { is_selected: false } => 2,
+        Status::Hovered { is_selected: true } => 3,
+    }
+}
+
 /// The iced style for one status, over iced's own radio.
 fn style(d: &Declarations, theme: &Theme, status: Status) -> iced_radio::Style {
     let fallback = iced_radio::default(theme, status);
@@ -230,22 +244,7 @@ fn style(d: &Declarations, theme: &Theme, status: Status) -> iced_radio::Style {
         dot_color: fade(d.accent.map_or(fallback.dot_color, color), d),
         border_width: edge.width,
         border_color: edge.color,
-        text_color: d
-            .text_color
-            .map(color)
-            .or(fallback.text_color)
-            .map(|c| fade(c, d)),
-    }
-}
-
-/// The iced style for the group: like a container, transparent unless
-/// the stylesheet says otherwise.
-fn group_style(d: &Declarations) -> iced_container::Style {
-    iced_container::Style {
-        background: background(d, None),
-        text_color: d.text_color.map(|c| fade(color(c), d)),
-        border: border(d, iced::Border::default()),
-        ..iced_container::Style::default()
+        text_color: text_color(d, fallback.text_color),
     }
 }
 
@@ -270,10 +269,7 @@ impl<'a, Message: Clone + 'a> From<RadioGroupView<'a, Message>> for Element<'a, 
                             r = r.text_size(size);
                         }
                         r.style(move |theme, status| {
-                            let s = STATUSES
-                                .iter()
-                                .position(|(s, ..)| *s == status)
-                                .unwrap_or(0);
+                            let s = slot(status);
                             style(&resolved[s], theme, status)
                         })
                         .into()
@@ -304,7 +300,7 @@ impl<'a, Message: Clone + 'a> From<RadioGroupView<'a, Message>> for Element<'a, 
             .resolve(RadioGroup::NAME, view.variant.as_deref(), &[State::Idle]);
         iced_container(content)
             .padding(padding(&group.padding, iced::Padding::ZERO))
-            .style(move |_theme| group_style(&group))
+            .style(move |_theme| container_style(&group))
             .into()
     }
 }
@@ -339,7 +335,7 @@ mod tests {
             v = v.variant(variant);
         }
         let resolved = v.resolve(index);
-        let i = STATUSES.iter().position(|(s, ..)| *s == status).unwrap();
+        let i = slot(status);
         style(&resolved[i], &Theme::Dark, status)
     }
 
@@ -469,13 +465,13 @@ mod tests {
 
     #[test]
     fn the_group_is_styled_under_radio_group_and_invisible_unstyled() {
-        let unstyled = group_style(&Declarations::default());
+        let unstyled = container_style(&Declarations::default());
         assert_eq!(unstyled.background, None);
         assert_eq!(unstyled.border.width, 0.0);
 
         let s = sheet(r#"{:radio-group {:uno [:bg-white :border]}}"#);
         let d = s.resolve(RadioGroup::NAME, None, &[State::Idle]);
-        let styled = group_style(&d);
+        let styled = container_style(&d);
         assert_eq!(styled.background, Some(bg(iced::Color::WHITE)));
         assert_eq!(styled.border.width, 1.0);
     }
@@ -487,5 +483,12 @@ mod tests {
         let _: Element<'_, Intent> = radio_group(&s, &m).on_intent(|i| i).into();
         let m = m.orientation(Orientation::Horizontal);
         let _: Element<'_, Intent> = radio_group(&s, &m).spacing(16.0).into();
+    }
+
+    #[test]
+    fn every_status_has_its_own_slot() {
+        for (i, entry) in STATUSES.iter().enumerate() {
+            assert_eq!(slot(entry.0), i);
+        }
     }
 }

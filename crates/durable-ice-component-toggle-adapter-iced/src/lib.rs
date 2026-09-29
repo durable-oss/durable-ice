@@ -36,7 +36,7 @@
 
 use durable_ice_component_toggle::{Intent, Toggle};
 use durable_ice_core::Component;
-use durable_ice_iced::{Sheet, background, border, color, fade};
+use durable_ice_iced::{Sheet, background, border, fade, text_color};
 use durable_ice_style::{Declarations, State};
 use iced::widget::toggler as iced_toggler;
 use iced::widget::toggler::Status;
@@ -121,6 +121,20 @@ const STATUSES: [(Status, &[State]); 6] = [
     ),
 ];
 
+/// Where `status` sits in [`STATUSES`]. A `match` rather than a search,
+/// so a status a new iced adds is a compile error here, not a widget
+/// silently drawn idle.
+fn slot(status: Status) -> usize {
+    match status {
+        Status::Active { is_toggled: false } => 0,
+        Status::Active { is_toggled: true } => 1,
+        Status::Hovered { is_toggled: false } => 2,
+        Status::Hovered { is_toggled: true } => 3,
+        Status::Disabled { is_toggled: false } => 4,
+        Status::Disabled { is_toggled: true } => 5,
+    }
+}
+
 /// The iced style for one status, over iced's own default toggler.
 ///
 /// When the stylesheet sets no text color the label keeps iced's
@@ -147,11 +161,7 @@ fn style(d: &Declarations, theme: &Theme, status: Status) -> iced_toggler::Style
         background_border_color: track.color,
         foreground: background(&knob, Some(fallback.foreground)).unwrap_or(fallback.foreground),
         foreground_border_color: fade(fallback.foreground_border_color, d),
-        text_color: d
-            .text_color
-            .map(color)
-            .or(fallback.text_color)
-            .map(|c| fade(c, d)),
+        text_color: text_color(d, fallback.text_color),
         border_radius: d.radius.map(|_| track.radius).or(fallback.border_radius),
         ..fallback
     }
@@ -178,7 +188,7 @@ impl<'a, Message: 'a> From<ToggleView<'a, Message>> for Element<'a, Message> {
 
         widget
             .style(move |theme, status| {
-                let i = STATUSES.iter().position(|(s, _)| *s == status).unwrap_or(0);
+                let i = slot(status);
                 style(&resolved[i], theme, status)
             })
             .into()
@@ -189,6 +199,7 @@ impl<'a, Message: 'a> From<ToggleView<'a, Message>> for Element<'a, Message> {
 #[allow(clippy::unwrap_used, clippy::expect_used)]
 mod tests {
     use super::*;
+    use durable_ice_iced::color;
     use durable_ice_style::Stylesheet;
     use iced::Background;
 
@@ -203,7 +214,7 @@ mod tests {
             t = t.variant(v);
         }
         let resolved = t.resolve();
-        let i = STATUSES.iter().position(|(s, _)| *s == status).unwrap();
+        let i = slot(status);
         style(&resolved[i], &Theme::Dark, status)
     }
 
@@ -325,5 +336,12 @@ mod tests {
         let d = styled(&s, Some("danger"), Status::Active { is_toggled: false });
         assert_eq!(d.text_color, Some(iced::Color::WHITE));
         assert_eq!(d.background, Background::Color(named("red-600")));
+    }
+
+    #[test]
+    fn every_status_has_its_own_slot() {
+        for (i, entry) in STATUSES.iter().enumerate() {
+            assert_eq!(slot(entry.0), i);
+        }
     }
 }

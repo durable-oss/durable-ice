@@ -1,5 +1,19 @@
 //! Draws a [`durable_ice_component_button::Button`] with iced.
 //!
+//! The model decides whether a press counts. When the view is built, the
+//! adapter applies [`Intent::Press`] to its own copy of the model. If
+//! [`Component::apply`] refuses it (the button is disabled), the button
+//! is drawn `disabled` and sends nothing. The adapter never checks
+//! `disabled` itself, so the rule lives in the button crate alone.
+//!
+//! There are two ways to hear about a press:
+//!
+//! - [`ButtonView::on_press`] sends a message of the app's own. This is
+//!   the usual case, for a button whose model the app does not keep.
+//! - [`ButtonView::on_intent`] sends the [`Intent`], as every other
+//!   durable-ice adapter does, for an app that keeps the model and
+//!   applies intents to it in `update`.
+//!
 //! # Examples
 //!
 //! ```no_run
@@ -19,7 +33,7 @@
 
 #![forbid(unsafe_code)]
 
-use durable_ice_component_button::Button;
+use durable_ice_component_button::{Button, Intent};
 use durable_ice_core::Component;
 use durable_ice_iced::{Sheet, background, border, color, fade, padding};
 use durable_ice_style::{Declarations, State};
@@ -29,13 +43,21 @@ use iced::{Element, Theme};
 /// A button view, styled by the `button` rule and, optionally, one
 /// `button/VARIANT` rule. Build one with [`button`].
 ///
-/// The button is drawn disabled, and produces nothing, if the model is
-/// disabled or no `on_press` message was given.
+/// The button is drawn disabled, and produces nothing, if the model
+/// refuses a press or no handler was given.
 pub struct ButtonView<'a, Message> {
     sheet: &'a Sheet,
     model: Button,
     variant: Option<String>,
-    on_press: Option<Message>,
+    handler: Option<Handler<'a, Message>>,
+}
+
+/// What a press becomes.
+enum Handler<'a, Message> {
+    /// A message of the app's own.
+    Message(Message),
+    /// The intent, mapped into the app's message.
+    Intent(Box<dyn Fn(Intent) -> Message + 'a>),
 }
 
 /// A view of `model`. A label converts into a model, so
@@ -59,7 +81,7 @@ pub fn button<'a, Message>(sheet: &'a Sheet, model: impl Into<Button>) -> Button
         sheet,
         model: model.into(),
         variant: None,
-        on_press: None,
+        handler: None,
     }
 }
 
@@ -71,18 +93,51 @@ impl<'a, Message> ButtonView<'a, Message> {
         self
     }
 
-    /// The message produced when the button is pressed.
+    /// The message produced when the button is pressed and the model
+    /// accepts the press. Replaces any earlier handler.
     #[must_use]
     pub fn on_press(mut self, message: Message) -> Self {
-        self.on_press = Some(message);
+        self.handler = Some(Handler::Message(message));
         self
     }
 
     /// Like [`ButtonView::on_press`], but `None` leaves the button disabled.
     #[must_use]
     pub fn on_press_maybe(mut self, message: Option<Message>) -> Self {
-        self.on_press = message;
+        self.handler = message.map(Handler::Message);
         self
+    }
+
+    /// How a press becomes the app's message, as an [`Intent`] to apply to
+    /// the app's own model. Replaces any earlier handler.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use durable_ice_component_button::{Button, Intent};
+    /// use durable_ice_component_button_adapter_iced::button;
+    /// use durable_ice_iced::Sheet;
+    /// # #[derive(Clone)] enum Message { Save(Intent) }
+    /// let sheet = Sheet::default();
+    /// let model = Button::new("Save");
+    /// let save: iced::Element<'_, Message> = button(&sheet, model.clone())
+    ///     .on_intent(Message::Save)
+    ///     .into();
+    /// ```
+    #[must_use]
+    pub fn on_intent(mut self, on_intent: impl Fn(Intent) -> Message + 'a) -> Self {
+        self.handler = Some(Handler::Intent(Box::new(on_intent)));
+        self
+    }
+
+    /// The message a press sends, if the model accepts one and there is
+    /// a handler to make it.
+    fn press_message(&mut self) -> Option<Message> {
+        self.model.apply(Intent::Press)?;
+        match self.handler.take()? {
+            Handler::Message(message) => Some(message),
+            Handler::Intent(f) => Some(f(Intent::Press)),
+        }
     }
 
     /// The declarations for each iced status, in [`STATUSES`] order.
@@ -100,6 +155,18 @@ const STATUSES: [(iced_button::Status, State); 4] = [
     (iced_button::Status::Disabled, State::Disabled),
 ];
 
+/// Where `status` sits in [`STATUSES`]. A `match` rather than a search,
+/// so a status a new iced adds is a compile error here, not a widget
+/// silently drawn idle.
+fn slot(status: iced_button::Status) -> usize {
+    match status {
+        iced_button::Status::Active => 0,
+        iced_button::Status::Hovered => 1,
+        iced_button::Status::Pressed => 2,
+        iced_button::Status::Disabled => 3,
+    }
+}
+
 /// The iced style for one status, over iced's own primary button.
 fn style(d: &Declarations, theme: &Theme, status: iced_button::Status) -> iced_button::Style {
     let fallback = iced_button::primary(theme, status);
@@ -112,25 +179,21 @@ fn style(d: &Declarations, theme: &Theme, status: iced_button::Status) -> iced_b
 }
 
 impl<'a, Message: Clone + 'a> From<ButtonView<'a, Message>> for Element<'a, Message> {
-    fn from(view: ButtonView<'a, Message>) -> Self {
+    fn from(mut view: ButtonView<'a, Message>) -> Self {
         let resolved = view.resolve();
         let idle = &resolved[0];
+        let on_press = view.press_message();
 
         let mut label = text(view.model.label);
         if let Some(size) = idle.font_size {
             label = label.size(size);
         }
-        let on_press = if view.model.disabled {
-            None
-        } else {
-            view.on_press
-        };
 
         iced_button(label)
             .padding(padding(&idle.padding, iced_button::DEFAULT_PADDING))
             .on_press_maybe(on_press)
             .style(move |theme, status| {
-                let i = STATUSES.iter().position(|(s, _)| *s == status).unwrap_or(0);
+                let i = slot(status);
                 style(&resolved[i], theme, status)
             })
             .into()
@@ -155,7 +218,7 @@ mod tests {
             b = b.variant(v);
         }
         let resolved = b.resolve();
-        let i = STATUSES.iter().position(|(s, _)| *s == status).unwrap();
+        let i = slot(status);
         style(&resolved[i], &Theme::Dark, status)
     }
 
@@ -208,6 +271,61 @@ mod tests {
         assert_eq!(d.border.color.a, 0.5);
     }
 
+    #[derive(Debug, Clone, PartialEq)]
+    enum Msg {
+        Save,
+        Intent(Intent),
+    }
+
+    #[test]
+    fn a_press_sends_the_message_or_the_intent() {
+        let s = Sheet::default();
+        assert_eq!(
+            button(&s, "Save").on_press(Msg::Save).press_message(),
+            Some(Msg::Save)
+        );
+        assert_eq!(
+            button(&s, "Save").on_intent(Msg::Intent).press_message(),
+            Some(Msg::Intent(Intent::Press))
+        );
+        assert_eq!(
+            button(&s, "Save")
+                .on_press_maybe(None::<Msg>)
+                .press_message(),
+            None
+        );
+        assert_eq!(button::<Msg>(&s, "Save").press_message(), None);
+    }
+
+    #[test]
+    fn a_button_the_model_refuses_sends_nothing() {
+        let s = Sheet::default();
+        let off = || Button::new("Save").disabled(true);
+        assert_eq!(button(&s, off()).on_press(Msg::Save).press_message(), None);
+        assert_eq!(
+            button(&s, off()).on_intent(Msg::Intent).press_message(),
+            None
+        );
+    }
+
+    #[test]
+    fn the_last_handler_wins() {
+        let s = Sheet::default();
+        let b = button(&s, "Save")
+            .on_press(Msg::Save)
+            .on_intent(Msg::Intent)
+            .press_message();
+        assert_eq!(b, Some(Msg::Intent(Intent::Press)));
+    }
+
+    #[test]
+    fn views_build_with_every_kind_of_handler() {
+        let s = Sheet::default();
+        let _: Element<'_, Msg> = button(&s, "a").on_press(Msg::Save).into();
+        let _: Element<'_, Msg> = button(&s, "b").on_intent(Msg::Intent).into();
+        let _: Element<'_, Msg> = button(&s, "c").into();
+    }
+
     #[test]
     fn variants_layer_over_the_component() {
         let s = sheet(
@@ -216,5 +334,12 @@ mod tests {
         let d = styled(&s, Some("danger"), Status::Active);
         assert_eq!(d.text_color, iced::Color::WHITE);
         assert_ne!(d.background, Some(Background::Color(iced::Color::BLACK)));
+    }
+
+    #[test]
+    fn every_status_has_its_own_slot() {
+        for (i, entry) in STATUSES.iter().enumerate() {
+            assert_eq!(slot(entry.0), i);
+        }
     }
 }

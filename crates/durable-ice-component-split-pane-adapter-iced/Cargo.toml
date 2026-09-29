@@ -1,0 +1,22 @@
+[package]
+name = "durable-ice-component-split-pane-adapter-iced"
+description = "iced adapter for the durable-ice split pane"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+documentation = "https://docs.rs/durable-ice-component-split-pane-adapter-iced"
+authors.workspace = true
+keywords = ["gui", "iced", "split", "pane", "widget"]
+categories = ["gui"]
+
+[dependencies]
+durable-ice-core = { workspace = true }
+durable-ice-style = { workspace = true }
+durable-ice-iced = { workspace = true }
+durable-ice-component-split-pane = { workspace = true }
+iced = { workspace = true }
+
+[lints]
+workspace = true

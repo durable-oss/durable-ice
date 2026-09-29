@@ -38,7 +38,7 @@
 
 use durable_ice_component_checkbox::{CheckState, Checkbox, Intent};
 use durable_ice_core::Component;
-use durable_ice_iced::{Sheet, background, border, color, fade};
+use durable_ice_iced::{Sheet, background, border, color, fade, text_color};
 use durable_ice_style::{Declarations, State};
 use iced::widget::checkbox as iced_checkbox;
 use iced::widget::checkbox::Status;
@@ -127,6 +127,20 @@ const STATUSES: [(Status, &[State]); 6] = [
     ),
 ];
 
+/// Where `status` sits in [`STATUSES`]. A `match` rather than a search,
+/// so a status a new iced adds is a compile error here, not a widget
+/// silently drawn idle.
+fn slot(status: Status) -> usize {
+    match status {
+        Status::Active { is_checked: false } => 0,
+        Status::Active { is_checked: true } => 1,
+        Status::Hovered { is_checked: false } => 2,
+        Status::Hovered { is_checked: true } => 3,
+        Status::Disabled { is_checked: false } => 4,
+        Status::Disabled { is_checked: true } => 5,
+    }
+}
+
 /// The iced style for one status, over iced's own primary checkbox.
 ///
 /// `accent` colors the checkmark. When the stylesheet sets no text color
@@ -137,11 +151,7 @@ fn style(d: &Declarations, theme: &Theme, status: Status) -> iced_checkbox::Styl
         background: background(d, Some(fallback.background)).unwrap_or(fallback.background),
         icon_color: fade(d.accent.map_or(fallback.icon_color, color), d),
         border: border(d, fallback.border),
-        text_color: d
-            .text_color
-            .map(color)
-            .or(fallback.text_color)
-            .map(|c| fade(c, d)),
+        text_color: text_color(d, fallback.text_color),
     }
 }
 
@@ -176,7 +186,7 @@ impl<'a, Message: 'a> From<CheckboxView<'a, Message>> for Element<'a, Message> {
 
         widget
             .style(move |theme, status| {
-                let i = STATUSES.iter().position(|(s, _)| *s == status).unwrap_or(0);
+                let i = slot(status);
                 style(&resolved[i], theme, status)
             })
             .into()
@@ -201,7 +211,7 @@ mod tests {
             c = c.variant(v);
         }
         let resolved = c.resolve();
-        let i = STATUSES.iter().position(|(s, _)| *s == status).unwrap();
+        let i = slot(status);
         style(&resolved[i], &Theme::Dark, status)
     }
 
@@ -328,5 +338,12 @@ mod tests {
         let d = styled(&s, Some("danger"), Status::Active { is_checked: false });
         assert_eq!(d.text_color, Some(iced::Color::WHITE));
         assert_eq!(d.background, Background::Color(named("red-600")));
+    }
+
+    #[test]
+    fn every_status_has_its_own_slot() {
+        for (i, entry) in STATUSES.iter().enumerate() {
+            assert_eq!(slot(entry.0), i);
+        }
     }
 }

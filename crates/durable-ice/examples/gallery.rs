@@ -22,6 +22,7 @@ use durable_ice::iced::Sheet;
 use durable_ice::radio_group::{self, RadioGroup, iced::radio_group};
 use durable_ice::select::{self, Select, iced::select};
 use durable_ice::slider::{self, Slider, iced::slider};
+use durable_ice::split_pane::{self, SplitPane, iced::split_pane};
 use durable_ice::style::Stylesheet;
 use durable_ice::tabs::{self, Tab, Tabs, iced::tabs};
 use durable_ice::text_input::{self, TextInput, iced::text_input};
@@ -50,6 +51,7 @@ enum Message {
     Radio(radio_group::Intent),
     Select(select::Intent),
     Volume(slider::Intent),
+    Split(split_pane::Intent),
 }
 
 struct Gallery {
@@ -64,6 +66,7 @@ struct Gallery {
     radio: RadioGroup,
     select: Select,
     volume: Slider,
+    split: SplitPane,
     log: String,
 }
 
@@ -88,6 +91,10 @@ impl Gallery {
             radio: RadioGroup::new(["Email", "Phone", "Carrier pigeon"]).selected(0),
             select: Select::new(["Small", "Medium", "Large"]).placeholder("Pick a size"),
             volume: Slider::new(0.0..=100.0).step(5.0).value(40.0),
+            split: SplitPane::new()
+                .ratio(0.35)
+                .min_first(80.0)
+                .min_second(120.0),
             log: String::from("Nothing yet"),
         };
         gallery.reload();
@@ -137,6 +144,7 @@ impl Gallery {
             Message::Radio(i) => self.radio.apply(i).map(|c| format!("radio: {c:?}")),
             Message::Select(i) => self.select.apply(i).map(|c| format!("select: {c:?}")),
             Message::Volume(i) => self.volume.apply(i).map(|c| format!("volume: {c:?}")),
+            Message::Split(i) => self.split.apply(i).map(|c| format!("split: {c:?}")),
         };
         if let Some(change) = change {
             self.log = change;
@@ -179,6 +187,10 @@ impl Gallery {
                 .push(cell("grow 2"))
                 .variant("flex-grow")
                 .width(Length::Fill),
+            text("split pane: drag the divider, or click it and use the arrows"),
+            split_pane(s, &self.split, cell("Sidebar"), cell("Editor"))
+                .on_intent(Message::Split)
+                .height(80),
         ]
         .spacing(10)
         .into()

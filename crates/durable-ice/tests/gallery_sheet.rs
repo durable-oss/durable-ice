@@ -30,6 +30,10 @@ fn the_gallery_stylesheet_loads_and_resolves() {
     assert_eq!(dragged.accent, Some(Color::parse("amber-500").unwrap()));
     assert_eq!(dragged.background, Some(Color::parse("stone-700").unwrap()));
 
+    // A split pane's divider has its own colors while it is dragged.
+    let dragged = sheet.resolve_states("split-pane", None, &[State::Hovered, State::Pressed]);
+    assert_eq!(dragged.background, Some(Color::parse("amber-500").unwrap()));
+
     // Layouts resolve through the registry.
     let flex = sheet.resolve("container", Some("flex-grow"), State::Idle);
     let spec = flex.layout.unwrap();

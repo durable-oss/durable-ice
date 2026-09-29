@@ -54,6 +54,12 @@
                          (active :accent-amber-500)
                          (disabled :op-40)]}
 
+ :split-pane      {:uno [:bg-stone-700 :rounded
+                         (hover :bg-amber-300)
+                         (active :bg-amber-500)
+                         (focus :bg-amber-400)
+                         (disabled :op-40)]}
+
  :text-input      {:uno [(bg :ground) :border :border-stone-700 :rounded-md :px-3 :py-2
                          (fg :ink) (str "placeholder-" (get c :muted)) :accent-amber-400/40
                          (hover :border-stone-500)

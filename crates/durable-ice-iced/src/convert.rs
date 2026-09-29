@@ -1,6 +1,7 @@
 //! Conversions from stylesheet values to iced types.
 
 use durable_ice_style::{Declarations, Sides};
+use iced::widget::container;
 use iced::{Background, Border, Padding, border as iced_border};
 
 /// Converts a stylesheet color to an iced one.
@@ -55,6 +56,44 @@ pub fn background(d: &Declarations, fallback: Option<Background>) -> Option<Back
             Background::Color(c) => Background::Color(fade(c, d)),
             gradient => gradient,
         })
+}
+
+/// The declared text color, faded, or `fallback` faded.
+///
+/// # Examples
+///
+/// ```
+/// use durable_ice_style::Declarations;
+/// let d = Declarations { opacity: Some(0.5), ..Default::default() };
+/// let c = durable_ice_iced::text_color(&d, Some(iced::Color::WHITE));
+/// assert_eq!(c.map(|c| c.a), Some(0.5));
+/// assert_eq!(durable_ice_iced::text_color(&d, None), None);
+/// ```
+pub fn text_color(d: &Declarations, fallback: Option<iced::Color>) -> Option<iced::Color> {
+    d.text_color.map(color).or(fallback).map(|c| fade(c, d))
+}
+
+/// The iced style for a plain box: transparent and borderless unless the
+/// declarations say otherwise. Containers, tab bars and radio groups are
+/// all drawn with it.
+///
+/// # Examples
+///
+/// ```
+/// use durable_ice_style::{Color, Declarations};
+/// let unstyled = durable_ice_iced::container_style(&Declarations::default());
+/// assert_eq!((unstyled.background, unstyled.border.width), (None, 0.0));
+///
+/// let d = Declarations { background: Some(Color::WHITE), ..Default::default() };
+/// assert!(durable_ice_iced::container_style(&d).background.is_some());
+/// ```
+pub fn container_style(d: &Declarations) -> container::Style {
+    container::Style {
+        background: background(d, None),
+        text_color: text_color(d, None),
+        border: border(d, Border::default()),
+        ..container::Style::default()
+    }
 }
 
 /// Builds padding from declared sides, taking unset sides from `fallback`.
