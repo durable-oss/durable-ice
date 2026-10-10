@@ -518,6 +518,7 @@ checksum = "edf234dd1594d6dd434a8fb8cada51ddbbc593e40e4a01556a0b31c62da2775b"
 name = "durable-ice"
 version = "0.1.0"
 dependencies = [
+ "durable-ice-component-board",
  "durable-ice-component-button",
  "durable-ice-component-button-adapter-iced",
  "durable-ice-component-checkbox",
@@ -526,6 +527,7 @@ dependencies = [
  "durable-ice-component-container-adapter-iced",
  "durable-ice-component-menu",
  "durable-ice-component-menu-adapter-iced",
+ "durable-ice-component-outline",
  "durable-ice-component-radio-group",
  "durable-ice-component-radio-group-adapter-iced",
  "durable-ice-component-select",
@@ -547,6 +549,13 @@ dependencies = [
  "durable-ice-layout-split",
  "durable-ice-style",
  "iced",
+]
+
+[[package]]
+name = "durable-ice-component-board"
+version = "0.1.0"
+dependencies = [
+ "durable-ice-core",
 ]
 
 [[package]]
@@ -623,6 +632,13 @@ dependencies = [
  "durable-ice-iced",
  "durable-ice-style",
  "iced",
+]
+
+[[package]]
+name = "durable-ice-component-outline"
+version = "0.1.0"
+dependencies = [
+ "durable-ice-core",
 ]
 
 [[package]]

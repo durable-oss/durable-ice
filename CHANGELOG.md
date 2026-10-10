@@ -9,6 +9,29 @@ workspace shares one version.
 
 ### Added
 
+- Board (`durable-ice-component-board`): columns of keyed items moved
+  between and within columns. A column may name the columns its items
+  can move to, and reordering within a column is opt-in; refused drops
+  are refused while the drag is still in the air. The pointer drags with
+  `BeginDrag`, then `DragOver` (a slot) or `DragOverGap` (a gap between
+  items as drawn, which the model turns into a slot), then `Drop`; the
+  keyboard moves focus with the arrows, picks an item up with Space,
+  moves it with the arrows and drops it with Space or Enter (Escape puts
+  it back). A drop moves the item in the model and reports `Moved`;
+  `set_columns` replaces the columns while keeping focus and a drag on
+  the same items, and `accepts_drag` says which columns to draw as live
+  targets. Styled under `board`, `board-column` and `board-item`. No
+  iced adapter yet.
+- Outline (`durable-ice-component-outline`): an editable tree of text
+  nodes with optional checkboxes. Intents indent, outdent, move up,
+  down or anywhere (by drag too), split at the caret, merge into the row
+  above, insert, delete, check and collapse; every content edit reports
+  `Edited` so an app knows when to save. A drag targets a `Place`, or a
+  `Zone` of a row (`DragOverRow`, resolved by `place_at`); rows carry
+  their parent and index. Depth is capped for the whole moved subtree,
+  new ids are generated from a prefix, carets count `char`s, and arrow
+  keys follow the WAI-ARIA tree view. Styled under `outline` and
+  `outline-row`. No iced adapter yet.
 - Menu button (`durable-ice-component-menu` and its iced adapter): a
   trigger that opens a list of commands, following the WAI-ARIA menu
   button pattern, with disabled items, separators, a highlight that

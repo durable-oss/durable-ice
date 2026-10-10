@@ -40,6 +40,8 @@ durable-ice-component-split-pane = { workspace = true }
 durable-ice-component-split-pane-adapter-iced = { workspace = true, optional = true }
 durable-ice-component-menu = { workspace = true }
 durable-ice-component-menu-adapter-iced = { workspace = true, optional = true }
+durable-ice-component-board = { workspace = true }
+durable-ice-component-outline = { workspace = true }
 
 [dev-dependencies]
 iced = { workspace = true }

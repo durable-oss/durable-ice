@@ -29,6 +29,8 @@ members = [
     "crates/durable-ice-component-split-pane-adapter-iced",
     "crates/durable-ice-component-menu",
     "crates/durable-ice-component-menu-adapter-iced",
+    "crates/durable-ice-component-board",
+    "crates/durable-ice-component-outline",
     "crates/durable-ice",
 ]
 
@@ -70,6 +72,8 @@ durable-ice-component-split-pane = { path = "crates/durable-ice-component-split-
 durable-ice-component-split-pane-adapter-iced = { path = "crates/durable-ice-component-split-pane-adapter-iced" }
 durable-ice-component-menu = { path = "crates/durable-ice-component-menu" }
 durable-ice-component-menu-adapter-iced = { path = "crates/durable-ice-component-menu-adapter-iced" }
+durable-ice-component-board = { path = "crates/durable-ice-component-board" }
+durable-ice-component-outline = { path = "crates/durable-ice-component-outline" }
 
 # Pinned to a commit: the language is still moving, and a stylesheet that
 # evaluates today should evaluate the same way after `cargo update`.

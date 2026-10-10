@@ -191,3 +191,16 @@ pub mod menu {
         pub use durable_ice_component_menu_adapter_iced::*;
     }
 }
+
+
+/// The board: [`durable_ice_component_board`]. Its iced adapter is still
+/// to come.
+pub mod board {
+    pub use durable_ice_component_board::*;
+}
+
+/// The outliner: [`durable_ice_component_outline`]. Its iced adapter is
+/// still to come.
+pub mod outline {
+    pub use durable_ice_component_outline::*;
+}

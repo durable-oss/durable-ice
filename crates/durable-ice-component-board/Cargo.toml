@@ -1,0 +1,18 @@
+[package]
+name = "durable-ice-component-board"
+description = "Headless kanban board for durable-ice: columns of cards moved by drag or keyboard"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+documentation = "https://docs.rs/durable-ice-component-board"
+authors.workspace = true
+keywords = ["gui", "headless", "kanban", "drag-and-drop"]
+categories = ["gui"]
+
+[dependencies]
+durable-ice-core = { workspace = true }
+
+[lints]
+workspace = true

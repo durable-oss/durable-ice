@@ -1,0 +1,18 @@
+[package]
+name = "durable-ice-component-outline"
+description = "Headless outliner for durable-ice: an editable tree of nodes with indent, outdent, move, split and merge"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+documentation = "https://docs.rs/durable-ice-component-outline"
+authors.workspace = true
+keywords = ["gui", "headless", "outline", "tree"]
+categories = ["gui"]
+
+[dependencies]
+durable-ice-core = { workspace = true }
+
+[lints]
+workspace = true
