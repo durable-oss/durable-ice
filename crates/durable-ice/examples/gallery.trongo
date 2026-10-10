@@ -76,6 +76,15 @@
  :select-menu     {:uno [(bg :raised) (fg :ink) :border :border-stone-700 :rounded-md
                          (selected :bg-amber-400 :text-stone-950)]}
 
+ :menu            {:uno [(bg :raised) (fg :ink) :border :border-stone-700 :rounded-md :px-3 :py-2
+                         (hover :border-stone-500)
+                         (focus :border-amber-400)]}
+ :menu-list       {:uno [(bg :raised) :border :border-stone-700 :rounded-md :p-1]}
+ :menu-item       {:uno [(fg :ink) :px-3 :py-1.5 :rounded
+                         (hover :bg-amber-400 :text-stone-950)
+                         (disabled :op-40)]}
+ :menu-separator  {:uno [:bg-stone-700]}
+
  ; Layouts. Padding and gap are ordinary tokens; the layout only divides
  ; or distributes what is left.
  :container/cell      {:uno [(bg :raised) :border :border-stone-700 :rounded :p-2]}

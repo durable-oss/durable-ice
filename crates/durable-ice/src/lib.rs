@@ -180,3 +180,14 @@ pub mod split_pane {
         pub use durable_ice_component_split_pane_adapter_iced::*;
     }
 }
+
+/// The menu button: [`durable_ice_component_menu`], and its iced adapter under `iced`.
+pub mod menu {
+    pub use durable_ice_component_menu::*;
+
+    /// Draws the menu button with iced.
+    #[cfg(feature = "iced")]
+    pub mod iced {
+        pub use durable_ice_component_menu_adapter_iced::*;
+    }
+}

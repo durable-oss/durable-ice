@@ -9,6 +9,12 @@ workspace shares one version.
 
 ### Added
 
+- Menu button (`durable-ice-component-menu` and its iced adapter): a
+  trigger that opens a list of commands, following the WAI-ARIA menu
+  button pattern, with disabled items, separators, a highlight that
+  wraps and is shared by pointer and keyboard, and a list that flips
+  above or aligns right to stay in the window. Styled under `menu`,
+  `menu-list`, `menu-item` and `menu-separator`.
 - Slider (`durable-ice-component-slider` and its iced adapter): a
   number picked from a range in steps, with WAI-ARIA keyboard intents.
 - Split pane (`durable-ice-component-split-pane` and its iced adapter):

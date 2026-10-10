@@ -1,0 +1,18 @@
+[package]
+name = "durable-ice-component-menu"
+description = "Headless menu button for durable-ice"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+documentation = "https://docs.rs/durable-ice-component-menu"
+authors.workspace = true
+keywords = ["gui", "headless", "menu"]
+categories = ["gui"]
+
+[dependencies]
+durable-ice-core = { workspace = true }
+
+[lints]
+workspace = true

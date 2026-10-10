@@ -34,6 +34,11 @@ fn the_gallery_stylesheet_loads_and_resolves() {
     let dragged = sheet.resolve_states("split-pane", None, &[State::Hovered, State::Pressed]);
     assert_eq!(dragged.background, Some(Color::parse("amber-500").unwrap()));
 
+    // A highlighted menu item is its `hover` block.
+    let item = sheet.resolve("menu-item", None, State::Hovered);
+    assert_eq!(item.background, Some(Color::parse("amber-400").unwrap()));
+    assert_eq!(item.padding.top, Some(6.0));
+
     // Layouts resolve through the registry.
     let flex = sheet.resolve("container", Some("flex-grow"), State::Idle);
     let spec = flex.layout.unwrap();

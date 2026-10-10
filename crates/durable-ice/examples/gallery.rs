@@ -19,6 +19,7 @@ use durable_ice::button::iced::button;
 use durable_ice::checkbox::{self, Checkbox, iced::checkbox};
 use durable_ice::container::iced::container;
 use durable_ice::iced::Sheet;
+use durable_ice::menu::{self, Menu, MenuItem, iced::menu};
 use durable_ice::radio_group::{self, RadioGroup, iced::radio_group};
 use durable_ice::select::{self, Select, iced::select};
 use durable_ice::slider::{self, Slider, iced::slider};
@@ -50,6 +51,7 @@ enum Message {
     Name(text_input::Intent),
     Radio(radio_group::Intent),
     Select(select::Intent),
+    Menu(menu::Intent),
     Volume(slider::Intent),
     Split(split_pane::Intent),
 }
@@ -65,6 +67,7 @@ struct Gallery {
     name: TextInput,
     radio: RadioGroup,
     select: Select,
+    menu: Menu,
     volume: Slider,
     split: SplitPane,
     log: String,
@@ -90,6 +93,15 @@ impl Gallery {
             name: TextInput::new("Your name").max_len(24),
             radio: RadioGroup::new(["Email", "Phone", "Carrier pigeon"]).selected(0),
             select: Select::new(["Small", "Medium", "Large"]).placeholder("Pick a size"),
+            menu: Menu::new(
+                "Actions",
+                [
+                    MenuItem::new("Rename"),
+                    MenuItem::new("Duplicate"),
+                    MenuItem::new("Share").disabled(true),
+                    MenuItem::new("Delete").separated(true),
+                ],
+            ),
             volume: Slider::new(0.0..=100.0).step(5.0).value(40.0),
             split: SplitPane::new()
                 .ratio(0.35)
@@ -143,6 +155,10 @@ impl Gallery {
             Message::Name(i) => self.name.apply(i).map(|c| format!("name: {c:?}")),
             Message::Radio(i) => self.radio.apply(i).map(|c| format!("radio: {c:?}")),
             Message::Select(i) => self.select.apply(i).map(|c| format!("select: {c:?}")),
+            Message::Menu(i) => self.menu.apply(i).map(|c| match c {
+                menu::Change::Activated(i) => format!("menu: {}", self.menu.items[i].label),
+                c => format!("menu: {c:?}"),
+            }),
             Message::Volume(i) => self.volume.apply(i).map(|c| format!("volume: {c:?}")),
             Message::Split(i) => self.split.apply(i).map(|c| format!("split: {c:?}")),
         };
@@ -236,6 +252,9 @@ impl Gallery {
             3 => column![
                 radio_group(s, &self.radio).on_intent(Message::Radio),
                 select(s, &self.select).on_intent(Message::Select),
+                menu(s, &self.menu)
+                    .min_width(160.0)
+                    .on_intent(Message::Menu),
             ]
             .spacing(16)
             .into(),
