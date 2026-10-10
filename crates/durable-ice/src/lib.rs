@@ -192,6 +192,16 @@ pub mod menu {
     }
 }
 
+/// The docking workspace: [`durable_ice_component_dock`], and its iced adapter under `iced`.
+pub mod dock {
+    pub use durable_ice_component_dock::*;
+
+    /// Draws the dock with iced.
+    #[cfg(feature = "iced")]
+    pub mod iced {
+        pub use durable_ice_component_dock_adapter_iced::*;
+    }
+}
 
 /// The board: [`durable_ice_component_board`]. Its iced adapter is still
 /// to come.

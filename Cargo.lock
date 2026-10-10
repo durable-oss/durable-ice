@@ -525,6 +525,8 @@ dependencies = [
  "durable-ice-component-checkbox-adapter-iced",
  "durable-ice-component-container",
  "durable-ice-component-container-adapter-iced",
+ "durable-ice-component-dock",
+ "durable-ice-component-dock-adapter-iced",
  "durable-ice-component-menu",
  "durable-ice-component-menu-adapter-iced",
  "durable-ice-component-outline",
@@ -614,6 +616,26 @@ dependencies = [
  "durable-ice-style",
  "iced",
  "serde_json",
+]
+
+[[package]]
+name = "durable-ice-component-dock"
+version = "0.1.0"
+dependencies = [
+ "durable-ice-component-split-pane",
+ "durable-ice-core",
+]
+
+[[package]]
+name = "durable-ice-component-dock-adapter-iced"
+version = "0.1.0"
+dependencies = [
+ "durable-ice-component-dock",
+ "durable-ice-component-split-pane",
+ "durable-ice-core",
+ "durable-ice-iced",
+ "durable-ice-style",
+ "iced",
 ]
 
 [[package]]

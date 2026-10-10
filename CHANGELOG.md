@@ -32,6 +32,25 @@ workspace shares one version.
   new ids are generated from a prefix, carets count `char`s, and arrow
   keys follow the WAI-ARIA tree view. Styled under `outline` and
   `outline-row`. No iced adapter yet.
+- Dock (`durable-ice-component-dock`): a docking workspace model. Panes
+  sit as tabs in groups; docked groups fill the area as a tree of
+  splits, each a `SplitPane`; floating groups sit over it as panels in
+  z-order. Intents dock a pane into or beside a group or against an
+  edge of the area, float it, move, resize and raise panels, reorder
+  and cycle tabs, and drag a tab with drop targets and previews
+  computed by the model. Moves that would change nothing are refused,
+  and emptied groups and one-sided splits are tidied away. The model
+  also runs the pointer gestures (`PressTab`, `GrabPanel`,
+  `GrabDivider`, then `PointerMoved` and `PointerReleased` carrying the
+  area): it tells a click from a drag, keeps a grabbed panel's offset,
+  and turns positions into drop targets and divider moves, so adapters
+  only report the pointer.
+- Dock iced adapter (`durable-ice-component-dock-adapter-iced`): tab
+  strips, splits, floating panels with move and resize grips, and the
+  drop preview, built from iced's `stack`, `pin`, `button` and
+  `mouse_area`, inside a wrapper that reports the pointer to the model.
+  Styled under `dock`, `dock-tab`, `dock-group`, `dock-float`,
+  `dock-target` and `split-pane`.
 - Menu button (`durable-ice-component-menu` and its iced adapter): a
   trigger that opens a list of commands, following the WAI-ARIA menu
   button pattern, with disabled items, separators, a highlight that

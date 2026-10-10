@@ -1,0 +1,19 @@
+[package]
+name = "durable-ice-component-dock"
+description = "Headless docking workspace for durable-ice: split tab groups, floating panels, drag and drop"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+documentation = "https://docs.rs/durable-ice-component-dock"
+authors.workspace = true
+keywords = ["gui", "headless", "dock", "panels", "tabs"]
+categories = ["gui"]
+
+[dependencies]
+durable-ice-core = { workspace = true }
+durable-ice-component-split-pane = { workspace = true }
+
+[lints]
+workspace = true
